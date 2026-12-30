@@ -244,8 +244,9 @@ FONT 8, "Tahoma", 0, 0, 0x1
 BEGIN
     LTEXT           "Mobile device support",IDC_STATIC,11,11,72,8
     CONTROL         "",IDC_STATIC,"Static",SS_GRAYFRAME | SS_SUNKEN | WS_GROUP,87,15,215,1,WS_EX_STATICEDGE
-    LTEXT           "Mobile device support is required for iPod touch, iPhone and iPad support. Changing this setting requires a restart of foobar2000.\r\n\r\nIf enabled, you should close foobar2000 when updating iTunes.",IDC_STATIC,11,28,291,36
+    LTEXT           "Enable this setting to browse an iPod touch, iPhone or iPad. Changing this setting requires a restart of foobar2000.\r\n\r\nIf enabled, you should close foobar2000 when updating iTunes.",IDC_STATIC,11,28,291,36
     CONTROL         "Enable mobile device support",IDC_ENABLED,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,11,71,109,10
+    LTEXT           "iPod touch 4G (A1367) on iOS 5 or 6 is read-only here. To add music, open iTunes and right-click tracks in foobar2000. Choose iPod > Add to iTunes for iPod touch. This also works with the setting above turned off.",IDC_STATIC,11,94,291,44
 END
 
 IDD_BEHAVIOUR DIALOGEX 0, 0, 313, 283

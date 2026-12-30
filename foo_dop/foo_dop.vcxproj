@@ -78,7 +78,7 @@
       <Culture>0x0809</Culture>
     </ResourceCompile>
     <Link>
-      <AdditionalDependencies>comctl32.lib;../MobileDeviceSign/iTunesCrypt.lib;../foobar2000/shared/shared.lib;Setupapi.lib;GdiPlus.lib;uxtheme.lib;Ws2_32.lib;shell32.lib;Shlwapi.lib;strmiids.lib;Quartz.lib;usp10.lib;mfuuid.lib;Windowscodecs.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>ole32.lib;oleaut32.lib;uuid.lib;comctl32.lib;../MobileDeviceSign/iTunesCrypt.lib;../foobar2000/shared/shared.lib;Setupapi.lib;GdiPlus.lib;uxtheme.lib;Ws2_32.lib;shell32.lib;Shlwapi.lib;strmiids.lib;Quartz.lib;usp10.lib;mfuuid.lib;Windowscodecs.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <GenerateDebugInformation>DebugFastLink</GenerateDebugInformation>
       <GenerateMapFile>true</GenerateMapFile>
       <OptimizeReferences>true</OptimizeReferences>
@@ -116,7 +116,7 @@
       <Culture>0x0809</Culture>
     </ResourceCompile>
     <Link>
-      <AdditionalDependencies>comctl32.lib;../MobileDeviceSign/iTunesCrypt.lib;../foobar2000/shared/shared.lib;Setupapi.lib;GdiPlus.lib;uxtheme.lib;Ws2_32.lib;shell32.lib;Shlwapi.lib;strmiids.lib;Quartz.lib;usp10.lib;mfuuid.lib;Windowscodecs.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>ole32.lib;oleaut32.lib;uuid.lib;comctl32.lib;../MobileDeviceSign/iTunesCrypt.lib;../foobar2000/shared/shared.lib;Setupapi.lib;GdiPlus.lib;uxtheme.lib;Ws2_32.lib;shell32.lib;Shlwapi.lib;strmiids.lib;Quartz.lib;usp10.lib;mfuuid.lib;Windowscodecs.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <GenerateMapFile>true</GenerateMapFile>
       <DataExecutionPrevention />
       <SubSystem>Windows</SubSystem>
@@ -164,6 +164,10 @@
     <ClInclude Include="remove_files.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="results.h" />
+    <ClInclude Include="touch_4g.h" />
+    <ClInclude Include="touch_media.h" />
+    <ClInclude Include="itunes_automation.h" />
+    <ClInclude Include="itunes_transfer.h" />
     <ClInclude Include="send_files.h" />
     <ClInclude Include="shadowdb.h" />
     <ClInclude Include="shell.h" />
@@ -232,6 +236,7 @@
     <ClCompile Include="reader_purchases.cpp" />
     <ClCompile Include="remove_files.cpp" />
     <ClCompile Include="results.cpp" />
+    <ClCompile Include="send_to_itunes.cpp" />
     <ClCompile Include="send_files.cpp" />
     <ClCompile Include="shell.cpp" />
     <ClCompile Include="smart_playlist_editor.cpp" />

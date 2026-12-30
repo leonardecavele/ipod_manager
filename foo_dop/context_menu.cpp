@@ -6,6 +6,7 @@
 #include "remove_files.h"
 #include "send_files.h"
 
+void g_add_to_itunes(metadb_handle_list_cref items);
 void g_video_tagger_run(metadb_handle_list_cref p_handles);
 
 bool g_test_handles_on_ipod (bool b_on_ipod, const pfc::list_base_const_t<metadb_handle_ptr> & p_data)
@@ -69,7 +70,7 @@ private:
 	
 	virtual GUID get_parent() {return g_guid_contextmenu_group_ipod;}
 	virtual t_enabled_state get_enabled_state(unsigned p_index) {return p_index == 2 ? DEFAULT_OFF : DEFAULT_ON;}
-	virtual unsigned get_num_items() {return 6;}
+	virtual unsigned get_num_items() {return 7;}
 	virtual void get_item_name(unsigned p_index,pfc::string_base & p_out)
 	{
 		if (p_index==0)
@@ -84,10 +85,15 @@ private:
 			p_out="Update gapless info";
 		else if (p_index==5)
 			p_out="Update artwork";
+		else if (p_index==6)
+			p_out="Add to iTunes for iPod touch";
 	}
 	virtual bool context_get_display(unsigned p_index,metadb_handle_list_cref p_data,pfc::string_base & p_out,unsigned & p_displayflags,const GUID & p_caller) {
 		PFC_ASSERT(p_index>=0 && p_index<get_num_items());
 		get_item_name(p_index,p_out);
+		// iTunes Automation also works with the component's legacy mobile driver disabled.
+		if (p_index == 6)
+			return p_data.get_count() != 0;
 		return g_test_handles_on_ipod((p_index == 0 || p_index == 3 || p_index == 4 || p_index == 5), p_data);
 	}
 	virtual void get_item_default_path(unsigned p_index,pfc::string_base & p_out) {p_out = "iPod";}
@@ -120,6 +126,10 @@ private:
 			else if (p_index==5)
 			{
 				ipod_update_artwork_library_t::g_run(core_api::get_main_window(),p_data);
+			}
+			else if (p_index==6)
+			{
+				g_add_to_itunes(p_data);
 			}
 		}
 	}
@@ -167,6 +177,12 @@ private:
 			{ 0x5e6f1363, 0x2086, 0x4e22, { 0x90, 0x6a, 0xaf, 0x99, 0xe3, 0x2e, 0x89, 0x7b } };
 			return guid;
 		}
+		else if (p_index==6)
+		{
+			static const GUID guid =
+			{ 0x43786c2f, 0x5cfc, 0x43f3, { 0x97, 0xc6, 0x55, 0xd7, 0x72, 0x69, 0xd7, 0xd0 } };
+			return guid;
+		}
 		return pfc::guid_null;
 	}
 	virtual bool get_item_description(unsigned p_index,pfc::string_base & p_out) 
@@ -183,6 +199,8 @@ private:
 			p_out="Syncs with iPod with the specified files. Warning: This will erase files from your iPod."; 
 		else if (p_index==5)
 			p_out="Updates artwork stored in the iPod database for the specified file(s)"; 
+		else if (p_index==6)
+			p_out="Uses desktop iTunes to add selected files to a new playlist on the iPod touch or this PC.";
 		return true;
 	}
 

@@ -93,6 +93,18 @@
     <ClInclude Include="remove_files.h">
       <Filter>User Commands\Remove Files</Filter>
     </ClInclude>
+    <ClInclude Include="touch_4g.h">
+      <Filter>Helpers</Filter>
+    </ClInclude>
+    <ClInclude Include="touch_media.h">
+      <Filter>User Commands\Load to Playlist</Filter>
+    </ClInclude>
+    <ClInclude Include="itunes_automation.h">
+      <Filter>User Commands\Send Files</Filter>
+    </ClInclude>
+    <ClInclude Include="itunes_transfer.h">
+      <Filter>User Commands\Send Files</Filter>
+    </ClInclude>
     <ClInclude Include="send_files.h">
       <Filter>User Commands\Send Files</Filter>
     </ClInclude>
@@ -245,6 +257,9 @@
     </ClCompile>
     <ClCompile Include="remove_files.cpp">
       <Filter>User Commands\Remove Files</Filter>
+    </ClCompile>
+    <ClCompile Include="send_to_itunes.cpp">
+      <Filter>User Commands\Send Files</Filter>
     </ClCompile>
     <ClCompile Include="send_files.cpp">
       <Filter>User Commands\Send Files</Filter>
