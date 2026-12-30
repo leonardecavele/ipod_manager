@@ -101,6 +101,9 @@ namespace ipod
 
 		void load_database_t::save_cache(HWND wnd, ipod_device_ptr_ref_t p_ipod, threaded_process_v2_t & p_status, abort_callback & p_abort) const
 		{
+			if (p_ipod->is_touch_4g_read_only())
+				return;
+
 			//pfc::array_staticsize_t<threaded_process_v2_t::detail_entry> progress_details(1);
 			//progress_details[0].m_label = "Database:";
 			//progress_details[0].m_value = "Metadata cache";

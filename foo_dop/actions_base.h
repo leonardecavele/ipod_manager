@@ -121,6 +121,7 @@ public:
 			if (!m_drive_scanner.m_ipods.get_count()) throw pfc::exception_bug_check();
 			ipod_device_ptr_t p_ipod = m_drive_scanner.m_ipods[0];
 
+			ensure_mobile_device_writable(p_ipod->mobile_device);
 			m_writer.m_iPhoneCalc.initialise();
 
 			if ( (p_ipod->model != ipod_3g 

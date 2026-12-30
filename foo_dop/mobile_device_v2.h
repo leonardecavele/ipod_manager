@@ -182,6 +182,8 @@ public:
 	service_connection_ref m_notification_proxy;
 	service_connection_ref m_send_notification_proxy;
 	pfc::string8 mobile_serial;
+	bool m_touch_4g = false;
+	bool m_touch_4g_read_only = false;
 	icu_context m_icu_context;
 
 private:

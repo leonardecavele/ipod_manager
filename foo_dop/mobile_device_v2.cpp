@@ -1,6 +1,7 @@
 #include "stdafx.h"
 
 #include "plist.h"
+#include "touch_4g.h"
 
 namespace library_path_helpers
 {
@@ -1079,14 +1080,14 @@ void mobile_device_api::on_mobile_device_connected (am_device * dev)
 					console::formatter() << "iPod manager: Apple Mobile Device: error: Send Proxy Create: Invalid connection";
 #endif
 
-				SOCKET syslog_relay;
+				SOCKET syslog_relay = INVALID_SOCKET;
 				amret = lockedAPI->AMDeviceStartService(dev, lockedAPI->__CFStringMakeConstantString("com.apple.syslog_relay"), &syslog_relay);
 				if (amret != MDERR_OK)
-					console::formatter() << "iPod manager: Apple Mobile Device: error: AMDeviceSecureStartService (syslog relay) returned " << pfc::format_hex(amret, 8);
-				if (syslog_relay == INVALID_SOCKET)
+					console::formatter() << "iPod manager: Apple Mobile Device: error: AMDeviceStartService (syslog relay) returned " << pfc::format_hex(amret, 8);
+				else if (syslog_relay == INVALID_SOCKET)
 					console::formatter() << "iPod manager: Apple Mobile Device: error: syslog relay: Invalid socket";
-
-				device->m_syslog_relay.initialise(syslog_relay);
+				else
+					device->m_syslog_relay.initialise(syslog_relay);
 
 #if 0
 				amret = lockedAPI->AMDeviceSecureStartService(dev, lockedAPI->__CFStringMakeConstantString("com.apple.mobile.notification_proxy"), NULL, &device->m_notification_proxy);
@@ -1144,32 +1145,37 @@ void mobile_device_api::on_mobile_device_connected (am_device * dev)
 					ref = NULL;
 				}
 
-				{
-					insync(m_devices_sync);
-					m_devices.add_item(device);
-				}
-				console::formatter() <<"iPod manager: Connected to Apple Mobile Device.";
 				device->disconnect_lockdown();
 
-				//g_test_copyvalue(lockedAPI, dev);
-
 				device_instance_info_t devinst;
-				bool b_device_found = get_mobile_device_instance_by_serial(serial, devinst); //wi-fi sync hack has no USB device
+				const bool b_device_found = get_mobile_device_instance_by_serial(serial, devinst);
 
 				{
 					ipod_device_ptr_t temp = new ipod_device_t;
+					using ipod::touch_4g::usb_identity;
+					auto usb = usb_identity::unavailable;
 					if (b_device_found)
 					{
 						temp->device_instance_path = devinst.m_path;
 						temp->instance = devinst.m_handle;
 						bool dummy = false;
 						g_check_devid_is_ipod(devinst.m_path, temp->model, dummy);
+						usb = temp->model == ipod_touch_4g ? usb_identity::touch_4g : usb_identity::other;
 					}
 					else
 					{
 						temp->device_instance_path = L"<unknown device instance path>";
 						console::formatter() << "iPod manager: Warning: Could not locate a USB device for the connected Apple Mobile Device.";
 					}
+					pfc::string8 product, version;
+					lockdownValues->m_dictionary.get_child(L"ProductType", product);
+					lockdownValues->m_dictionary.get_child(L"ProductVersion", version);
+					const auto access = ipod::touch_4g::classify(product.get_ptr(), version.get_ptr(), usb);
+					device->m_touch_4g = access.detected;
+					device->m_touch_4g_read_only = access.read_only;
+					if (access.detected && temp->model == ipod_unrecognised)
+						temp->model = ipod_touch_4g;
+
 					temp->mobile = true;
 					temp->mobile_serial = serial;
 
@@ -1184,6 +1190,12 @@ void mobile_device_api::on_mobile_device_connected (am_device * dev)
 						g_get_sql_commands(device->m_SQLMusicLibraryPostProcessCommands, temp->m_device_properties.m_SQLMusicLibraryPostProcessCommands, temp->m_device_properties.m_SQLMusicLibraryUserVersion);
 						console::formatter() << "iPod manager: " << temp->m_device_properties.m_SQLMusicLibraryPostProcessCommands.get_count() << " post process SQL commands, version " << temp->m_device_properties.m_SQLMusicLibraryUserVersion;
 					}
+					// Publish only after access checks are final, before add_drive uses AFC.
+					{
+						insync(m_devices_sync);
+						m_devices.add_item(device);
+					}
+					console::formatter() << "iPod manager: Connected to Apple Mobile Device.";
 					g_drive_manager.add_drive(temp, abort_callback_dummy());
 					//g_drive_manager.remove_pending_mobile_device(dev->serial);
 					g_drive_manager.set_pending_mobile_device_connection(false);

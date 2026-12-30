@@ -1,6 +1,7 @@
 #include "stdafx.h"
 
 #include "browse.h"
+#include "load_to_playlist.h"
 #include "resource.h"
 #include "sync.h"
 
@@ -259,6 +260,9 @@ protected:
 				if (p_info_loader->m_signal.wait_for(-1) && p_info_loader->m_ret != metadb_io::load_info_aborted)
 				{
 					m_InfoLoadSucceeded = true;
+					if (m_node->m_device->m_ipod->is_touch_4g_read_only())
+						return;
+
 					try
 					{
 						insync(m_node->m_device->m_ipod->m_database_sync);
@@ -377,7 +381,8 @@ protected:
 
 							if (settings::devices_panel_autosend && (param->action == TVC_BYMOUSE || param->action == TVC_BYKEYBOARD) )
 							{
-								if (p_selection)
+								// Selecting the read-only placeholder must not clear the autosend playlist.
+								if (p_selection && !p_selection->m_device->m_ipod->is_touch_4g_read_only())
 									send_node_to_playlist_read_cache(p_selection);
 							}
 						}
@@ -404,7 +409,7 @@ protected:
 			break;
 		case WM_CONTEXTMENU:
 			{
-				enum { ID_EJECT=1, ID_AUTOSEND=2, ID_SEND=3 };
+				enum { ID_EJECT=1, ID_AUTOSEND=2, ID_SEND=3, ID_LOAD_LIBRARY=4 };
 
 				HMENU menu = CreatePopupMenu();
 
@@ -461,8 +466,13 @@ protected:
 				
 				if (p_node.is_valid())
 				{
-					AppendMenu(menu,MF_STRING,ID_AUTOSEND,L"Send to autosend playlist");
-					AppendMenu(menu,MF_STRING,ID_SEND,L"Send to playlist");
+					if (p_node->m_device->m_ipod->is_touch_4g_read_only())
+						AppendMenu(menu, MF_STRING, ID_LOAD_LIBRARY, L"Load library");
+					else
+					{
+						AppendMenu(menu,MF_STRING,ID_AUTOSEND,L"Send to autosend playlist");
+						AppendMenu(menu,MF_STRING,ID_SEND,L"Send to playlist");
+					}
 					if (p_node->m_isDevice)
 					{
 						AppendMenu(menu,MF_SEPARATOR,NULL,NULL);
@@ -481,6 +491,10 @@ protected:
 						{
 							ipod_device_eject_t::g_run(core_api::get_main_window(),p_node->m_device->m_ipod);
 						}
+					}
+					else if (cmd == ID_LOAD_LIBRARY && p_node.is_valid())
+					{
+						ipod_load_library_v2_t::run_for_device(core_api::get_main_window(), p_node->m_device->m_ipod);
 					}
 					else if (cmd == ID_AUTOSEND || cmd == ID_SEND)
 					{

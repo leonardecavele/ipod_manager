@@ -6,6 +6,7 @@
 #include "resource.h"
 #include "shell.h"
 #include "sync.h"
+#include "touch_4g.h"
 
 
 namespace mainmenu_groups_dop
@@ -283,7 +284,8 @@ void g_get_mobile_device_properties_string (const ipod_device_ptr_t & p_ipod, pf
 
 				if (main_device_info->m_dictionary.get_child(L"DeviceName", temp))
 					p_out << "Name: " << temp << "\r\n";
-				if (main_device_info->m_dictionary.get_child(L"ProductType", productType))
+				if (main_device_info->m_dictionary.get_child(L"ProductType", productType)
+					|| p_ipod->mobile_device->m_touch_4g)
 				{
 					if (!stricmp_utf8(productType, "iPod1,1"))
 						productName = "iPod touch 1G";
@@ -291,8 +293,9 @@ void g_get_mobile_device_properties_string (const ipod_device_ptr_t & p_ipod, pf
 						productName = "iPod touch 2G";
 					else if (!stricmp_utf8(productType, "iPod3,1"))
 						productName = "iPod touch 3G";
-					else if (!stricmp_utf8(productType, "iPod4,1"))
-						productName = "iPod touch 4G";
+					else if (ipod::touch_4g::is_product(productType.get_ptr())
+						|| (productType.is_empty() && p_ipod->mobile_device->m_touch_4g))
+						productName = "iPod touch 4G (A1367)";
 					else if (!stricmp_utf8(productType, "iPhone1,1"))
 						productName = "iPhone";
 					else if (!stricmp_utf8(productType, "iPhone1,2"))
@@ -317,6 +320,8 @@ void g_get_mobile_device_properties_string (const ipod_device_ptr_t & p_ipod, pf
 						productName = "iPad 2 (Wi-Fi + 3G GSM)";
 					else if (!stricmp_utf8(productType, "iPad2,3"))
 						productName = "iPad 2 (Wi-Fi + 3G CDMA)";
+					else if (p_ipod->mobile_device->m_touch_4g)
+						productName = productType;
 					p_out << "Model: " << productName << "\r\n";
 				}
 				if (main_device_info->m_dictionary.get_child(L"ModelNumber", modelNumber))
@@ -344,6 +349,9 @@ void g_get_mobile_device_properties_string (const ipod_device_ptr_t & p_ipod, pf
 
 				if (main_device_info->m_dictionary.get_child(L"ProductVersion", firmwareVersion))
 					p_out << "Software Version: " << firmwareVersion << "\r\n";
+				if (p_ipod->mobile_device->m_touch_4g)
+					p_out << "Direct library access: " << (p_ipod->mobile_device->m_touch_4g_read_only
+						? "Read-only" : "iOS 4 (subject to database compatibility)") << "\r\n";
 				if (main_device_info->m_dictionary.get_child(L"BuildVersion", firmwareBuild))
 					p_out << "Software Build: " << firmwareBuild << "\r\n";
 				if (main_device_info->m_dictionary.get_child(L"FirmwareVersion", bootLoaderVersion))

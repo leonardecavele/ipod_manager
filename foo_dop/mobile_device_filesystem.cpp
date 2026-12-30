@@ -234,6 +234,9 @@ public:
 	}
 	static void g_create(filesystem::t_open_mode open_mode, const mobile_device_handle::ptr & p_device, const char * path, file::ptr & p_out)
 	{
+		if (open_mode != filesystem::open_mode_read)
+			ensure_mobile_device_writable(p_device);
+
 		//insync (g_mobile_device_api_sync);
 		mobile_device_api_handle::ptr api;
 		if (!mobile_device_api::g_create_handle(api))
@@ -409,6 +412,7 @@ public:
 		mobile_device_handle::ptr handle;
 		pfc::string8 path;
 		split_path_and_device(p_path, handle, path, p_abort);
+		ensure_mobile_device_writable(handle);
 		DECLARE_AFC_TIMER;
 		afc_error_t err = lockedAPI->AFCRemovePath(handle->m_pafc, path);
 #ifdef LOG_AFC_FILE
@@ -429,6 +433,8 @@ public:
 		pfc::string8 path1, path2;
 		split_path_and_device(p_src, handle1, path1, p_abort);
 		split_path_and_device(p_dst, handle2, path2, p_abort);
+		ensure_mobile_device_writable(handle1);
+		ensure_mobile_device_writable(handle2);
 		if (handle1->m_device != handle2->m_device)
 			throw exception_io("Objects are on different devices");
 		DECLARE_AFC_TIMER;
@@ -478,7 +484,6 @@ public:
 #endif
 	void get_stats_ex(const char * p_path,t_filestats & p_stats,bool & p_is_writeable,bool& is_dir,abort_callback & p_abort)
 	{
-		p_is_writeable = true;
 		is_dir = false;
 
 		mobile_device_api_handle::ptr api;
@@ -490,6 +495,7 @@ public:
 		mobile_device_handle::ptr handle;
 		pfc::string8 path;
 		split_path_and_device(p_path, handle, path, p_abort);
+		p_is_writeable = !handle->m_touch_4g_read_only;
 		afc_dictionary *info = NULL;
 		DECLARE_AFC_TIMER;
 		afc_error_t err = lockedAPI->AFCFileInfoOpen(handle->m_pafc, path, &info);
@@ -499,7 +505,7 @@ public:
 		_check_afc_ret(err, "AFCFileInfoOpen", path);
 
 		char *key = NULL, *val = NULL;
-		while ( (lockedAPI->AFCKeyValueRead(info, &key, &val) == MDERR_OK) && key && val)
+		while ((err = lockedAPI->AFCKeyValueRead(info, &key, &val)) == MDERR_OK && key && val)
 		{
 			if (!strcmp(key, "st_size"))
 			{
@@ -514,7 +520,9 @@ public:
 				is_dir = !strcmp(val, "S_IFDIR");
 			}
 		}
-		lockedAPI->AFCKeyValueClose(info);
+		const afc_error_t close_error = lockedAPI->AFCKeyValueClose(info);
+		_check_afc_ret(err, "AFCKeyValueRead", path);
+		_check_afc_ret(close_error, "AFCKeyValueClose", path);
 	}
 
 	virtual void get_stats(const char * p_path,t_filestats & p_stats,bool & p_is_writeable,abort_callback & p_abort)
@@ -534,6 +542,7 @@ public:
 		mobile_device_handle::ptr handle;
 		pfc::string8 path;
 		split_path_and_device(p_path, handle, path, p_abort);
+		ensure_mobile_device_writable(handle);
 		DECLARE_AFC_TIMER;
 		afc_error_t err = lockedAPI->AFCDirectoryCreate(handle->m_pafc, path);
 #ifdef LOG_AFC_FILE
@@ -581,15 +590,17 @@ public:
 						path_child << "/";
 					path_child << folder;
 					get_stats_ex(path_child, stats, is_writeable, is_dir, p_abort);
-					p_out.on_entry(this, p_abort, path_child, is_dir, stats);
+					if (!p_out.on_entry(this, p_abort, path_child, is_dir, stats))
+						break;
 				}
 			}
 #ifdef LOG_AFC_FILE
 			console::formatter() << "AFCDirectoryRead called. Handle: " << (t_size)dir << ", Path: " << path << ", Ret: " << err << AFC_FORMAT_TIMER;
 #endif
-		} catch (const pfc::exception &)
+			_check_afc_ret(err, "AFCDirectoryRead", path);
+		} catch (...)
 		{
-			err = lockedAPI->AFCDirectoryClose(handle->m_pafc, dir);
+			lockedAPI->AFCDirectoryClose(handle->m_pafc, dir);
 			throw;
 		}
 		err = lockedAPI->AFCDirectoryClose(handle->m_pafc, dir);

@@ -417,6 +417,13 @@ private:
 	pfc::ptr_list_t<ipod_action_t> m_actions;
 };
 
+inline void ensure_mobile_device_writable(const mobile_device_handle::ptr & device)
+{
+	if (device.is_valid() && device->m_touch_4g_read_only)
+		throw exception_io_write_protected("This iPod touch is read-only in iPod manager. "
+			"To transfer music, select tracks in foobar2000 and choose iPod > Add to iTunes for iPod touch.");
+}
+
 class ipod_device_t : public pfc::refcounted_object_root
 {
 public:
@@ -438,6 +445,11 @@ public:
 	ipod::tasks::load_database_t m_database;
 
 	device_properties_t m_device_properties;
+
+	bool is_touch_4g_read_only() const
+	{
+		return mobile_device.is_valid() && mobile_device->m_touch_4g_read_only;
+	}
 
 	bool is_6g_format() const
 	{
@@ -531,19 +543,15 @@ public:
 	{
 		if (mobile_device.is_valid())
 		{
-			//try {
+			// Sync markers are written directly through AFC, outside the filesystem adapter.
+			ensure_mobile_device_writable(mobile_device);
 			mobile_device->do_before_sync();
-			//}
-			//catch (const pfc::exception & ex)
-			//{
-			//	console::formatter() << "iPod manager: Apple Mobile Device: Warning: " << ex.what();
-			//}
 		}
 	}
 
 	void do_after_sync()
 	{
-		if (mobile_device.is_valid())
+		if (mobile_device.is_valid() && !is_touch_4g_read_only())
 		{
 			try {
 			mobile_device->do_after_sync();
@@ -718,7 +726,11 @@ public:
 		t_size index = m_drives.add_item(p_ipod);
 
 		try {
-			m_drives[index]->m_database.run(m_drives[index], threaded_process_dummy_t(), p_abort, true);
+			// A read-only touch is scanned on request. Its firmware may have no legacy iTunesDB.
+			if (p_ipod->is_touch_4g_read_only())
+				p_ipod->m_database.m_library_playlist->name = "iPod touch 4G (A1367, read-only)";
+			else
+				m_drives[index]->m_database.run(m_drives[index], threaded_process_dummy_t(), p_abort, true);
 		} catch (pfc::exception const & ex) 
 		{
 			m_drives[index]->m_database.m_tracks.remove_all();
