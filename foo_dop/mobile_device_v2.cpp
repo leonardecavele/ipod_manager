@@ -544,7 +544,7 @@ void mobile_device_api::__initialise()
 		apple_registry_path(L"SOFTWARE\\Apple Inc.\\Apple Application Support", L"InstallDir"), library_exists);
 	if (!paths)
 		throw pfc::exception("Could not find 32-bit Apple Mobile Device Support and CoreFoundation. "
-			"Install compatible desktop iTunes components or use Add to iTunes for iPod touch to transfer files.");
+			"Install compatible desktop iTunes components or use Send to iPod for iPod touch transfers.");
 
 	m_library_cfnetwork = load_apple_library(paths->support_dir + L"CFNetwork.dll");
 	m_library_corefoundation = load_apple_library(paths->support_dir + L"CoreFoundation.dll");

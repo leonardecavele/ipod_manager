@@ -85,6 +85,9 @@ namespace settings
 		// {311DFC38-1E2C-479c-8AE6-012B9259811C}
 		const GUID mobile_devices_enabled = 
 		{ 0x311dfc38, 0x1e2c, 0x479c, { 0x8a, 0xe6, 0x1, 0x2b, 0x92, 0x59, 0x81, 0x1c } };
+		// {3367139D-06DB-4717-91FE-309300248C95}
+		const GUID start_itunes_for_transfers =
+		{ 0x3367139d, 0x6db, 0x4717, { 0x91, 0xfe, 0x30, 0x93, 0x00, 0x24, 0x8c, 0x95 } };
 		// {BBB9BD1D-C5F6-48e1-B06A-F32CD4FC167C}
 		const GUID numbers_last = 
 		{ 0xbbb9bd1d, 0xc5f6, 0x48e1, { 0xb0, 0x6a, 0xf3, 0x2c, 0xd4, 0xfc, 0x16, 0x7c } };
@@ -223,6 +226,7 @@ namespace settings
 	cfg_bool add_gapless (guids::add_gapless, true);
 	cfg_bool convert_files (guids::convert_files, false);
 	cfg_bool mobile_devices_enabled (guids::mobile_devices_enabled, false);
+	cfg_bool start_itunes_for_transfers(guids::start_itunes_for_transfers, false);
 	cfg_bool sync_playlists_imported (guids::sync_playlists_imported, false);
 	cfg_stringlist sync_playlists(guids::sync_playlists);
 	cfg_bool allow_sort_fields (guids::allow_sort_fields, false);

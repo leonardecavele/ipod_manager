@@ -5,6 +5,7 @@
 #include <oleauto.h>
 #include <setupapi.h>
 #include <tlhelp32.h>
+#include <memory>
 #include <optional>
 #include <cstdio>
 #include <cwchar>
@@ -25,14 +26,49 @@ namespace ipod::itunes
 	{
 		VARIANT data{};
 
-		static void check(HRESULT hr, const char* operation)
+		struct invoke_details
 		{
-			if (FAILED(hr))
+			EXCEPINFO info{};
+			~invoke_details()
 			{
-				char error[180];
-				std::snprintf(error, sizeof(error), "iTunes %s failed (0x%08lX).", operation, static_cast<unsigned long>(hr));
-				throw std::runtime_error(error);
+				SysFreeString(info.bstrSource);
+				SysFreeString(info.bstrDescription);
+				SysFreeString(info.bstrHelpFile);
 			}
+		};
+
+		static void check(HRESULT hr, const char* operation, EXCEPINFO* details = nullptr)
+		{
+			if (SUCCEEDED(hr))
+				return;
+
+			// DISP_E_EXCEPTION is the Automation wrapper. iTunes puts its
+			// actual error code and localized description in EXCEPINFO.
+			const bool exception = hr == DISP_E_EXCEPTION && details;
+			if (exception && details->pfnDeferredFillIn)
+				details->pfnDeferredFillIn(details);
+			const HRESULT code = exception && details->scode ? details->scode :
+				exception && details->wCode ? details->wCode : hr;
+			char error[180];
+			std::snprintf(error, sizeof(error), "iTunes %s failed (0x%08lX).", operation, static_cast<unsigned long>(code));
+			std::string message(error);
+			if (static_cast<unsigned long>(code) == 0xA0040203UL) // ITUNES_E_OBJECTLOCKED
+				message += " The selected destination is read-only in iTunes.";
+			if (exception && details->bstrDescription && *details->bstrDescription)
+			{
+				const auto text = details->bstrDescription;
+				const int bytes = WideCharToMultiByte(CP_UTF8, 0, text, -1, nullptr, 0, nullptr, nullptr);
+				if (bytes > 1)
+				{
+					std::string description(bytes, '\0');
+					if (WideCharToMultiByte(CP_UTF8, 0, text, -1, description.data(), bytes, nullptr, nullptr))
+						message.append("\r\n").append(description.data(), bytes - 1);
+				}
+			}
+			if (std::string_view(operation) == "CreatePlaylistInSource")
+				message += "\r\n\r\nCheck manual music management in iTunes. To prepare a local playlist, "
+					"right-click the tracks and choose Add to iTunes on this PC.";
+			throw std::runtime_error(message);
 		}
 
 		value invoke(const wchar_t* name, WORD flags, VARIANT* args = nullptr, UINT count = 0) const
@@ -43,10 +79,13 @@ namespace ipod::itunes
 			DISPID id;
 			const std::string operation(name, name + std::wcslen(name)); // ASCII member names
 			check(data.pdispVal->GetIDsOfNames(IID_NULL, &key, 1, LOCALE_USER_DEFAULT, &id), operation.c_str());
-			DISPPARAMS parameters{args, nullptr, count, 0};
+			DISPID property = DISPID_PROPERTYPUT;
+			const bool setting = flags == DISPATCH_PROPERTYPUT;
+			DISPPARAMS parameters{args, setting ? &property : nullptr, count, setting ? 1u : 0u};
+			invoke_details details;
 			value result;
 			check(data.pdispVal->Invoke(id, IID_NULL, LOCALE_USER_DEFAULT, flags,
-				&parameters, &result.data, nullptr, nullptr), operation.c_str());
+				&parameters, setting ? nullptr : &result.data, &details.info, nullptr), operation.c_str(), &details.info);
 			return result;
 		}
 
@@ -64,39 +103,72 @@ namespace ipod::itunes
 		value& operator=(const value&) = delete;
 		value(value&& other) noexcept : data(other.data) { VariantInit(&other.data); }
 
-		// Avoid starting iTunes on a plugged-in device with automatic sync enabled.
+		// Adopt the reference returned by CoCreateInstance or QueryInterface.
+		static value take_dispatch(IDispatch* object)
+		{
+			if (!object)
+				throw std::runtime_error("iTunes returned no Automation object.");
+			value result;
+			result.data.vt = VT_DISPATCH;
+			result.data.pdispVal = object;
+			return result;
+		}
+
+		// A process in another Windows session cannot serve this user. An
+		// incomplete snapshot must not be mistaken for permission to start.
 		static bool is_running()
 		{
+			constexpr auto failure = "Windows could not determine whether iTunes is running. Please retry.";
+			DWORD session;
+			if (!ProcessIdToSessionId(GetCurrentProcessId(), &session))
+				throw std::runtime_error(failure);
 			const auto snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
 			if (snapshot == INVALID_HANDLE_VALUE)
-				return false;
+				throw std::runtime_error(failure);
+			std::unique_ptr<void, decltype(&CloseHandle)> guard(snapshot, CloseHandle);
 			PROCESSENTRY32W entry{};
 			entry.dwSize = sizeof(entry);
-			bool found = false;
 			for (BOOL ok = Process32FirstW(snapshot, &entry); ok; ok = Process32NextW(snapshot, &entry))
 			{
 				if (!_wcsicmp(entry.szExeFile, L"iTunes.exe"))
 				{
-					found = true;
-					break;
+					DWORD owner;
+					if (!ProcessIdToSessionId(entry.th32ProcessID, &owner))
+						throw std::runtime_error(failure);
+					if (owner == session)
+						return true;
 				}
 			}
-			CloseHandle(snapshot);
-			return found;
+			if (GetLastError() != ERROR_NO_MORE_FILES)
+				throw std::runtime_error(failure);
+			return false;
 		}
 
-		static value connect()
+		static value connect(bool allow_start = false, bool* started = nullptr)
 		{
-			if (!is_running())
-				throw std::runtime_error("Open desktop iTunes first and check your automatic sync settings before connecting the iPod.");
+			if (started)
+				*started = false;
 			CLSID clsid;
-			value app;
-			app.data.vt = VT_DISPATCH;
-			if (FAILED(CLSIDFromProgID(L"iTunes.Application", &clsid))
-				|| FAILED(CoCreateInstance(clsid, nullptr, CLSCTX_LOCAL_SERVER, IID_IDispatch,
-					reinterpret_cast<void**>(&app.data.pdispVal))))
-				throw std::runtime_error("Open desktop iTunes for Windows and check that its Automation interface is installed.");
+			if (FAILED(CLSIDFromProgID(L"iTunes.Application", &clsid)))
+				throw std::runtime_error("Desktop iTunes for Windows and its Automation interface are required.");
+			const bool running = is_running();
+			if (!running && !allow_start)
+				throw std::runtime_error("iTunes is closed. Open it to see device details.");
+			IDispatch* instance = nullptr;
+			check(CoCreateInstance(clsid, nullptr, CLSCTX_LOCAL_SERVER, IID_IDispatch,
+				reinterpret_cast<void**>(&instance)), "connection");
+			auto app = take_dispatch(instance);
+			if (started)
+				*started = !running;
 			return app;
+		}
+
+		void minimize_browser() const
+		{
+			VARIANT flag{};
+			flag.vt = VT_BOOL;
+			flag.boolVal = VARIANT_TRUE;
+			get(L"BrowserWindow").invoke(L"Minimized", DISPATCH_PROPERTYPUT, &flag, 1);
 		}
 
 		// Collection items and newly created playlists may be returned through
@@ -105,10 +177,9 @@ namespace ipod::itunes
 		{
 			if (data.vt != VT_DISPATCH || !data.pdispVal)
 				throw std::runtime_error("iTunes did not return the requested object.");
-			value result;
-			result.data.vt = VT_DISPATCH;
-			check(data.pdispVal->QueryInterface(iid, reinterpret_cast<void**>(&result.data.pdispVal)), "QueryInterface");
-			return result;
+			IDispatch* object = nullptr;
+			check(data.pdispVal->QueryInterface(iid, reinterpret_cast<void**>(&object)), "QueryInterface");
+			return take_dispatch(object);
 		}
 
 		value get(const wchar_t* name) const { return invoke(name, DISPATCH_PROPERTYGET); }
@@ -146,8 +217,8 @@ namespace ipod::itunes
 		}
 		value add(const std::wstring& file) const
 		{
-			// AddFile also accepts directories. Recheck after the destination
-			// dialog and any preceding copies, especially on network shares.
+			// AddFile also accepts directories. Recheck after the transfer
+			// preview and any preceding copies, especially on network shares.
 			require_file(file);
 			value path(file);
 			auto status = invoke(L"AddFile", DISPATCH_METHOD, &path.data, 1);
@@ -220,10 +291,9 @@ namespace ipod::itunes
 		value source;
 	};
 
-	inline std::optional<target> find_touch(const value& app)
+	// Call after checking the USB inventory for the current detection attempt.
+	inline std::optional<target> inspect_itunes_sources(const value& app)
 	{
-		if (!inspect_usb().unambiguous())
-			return {};
 		auto sources = app.get(L"Sources");
 		std::optional<target> selected;
 		const auto count = sources.get(L"Count").number();
@@ -247,6 +317,13 @@ namespace ipod::itunes
 		return selected;
 	}
 
+	inline std::optional<target> find_touch(const value& app)
+	{
+		if (!inspect_usb().unambiguous())
+			return {};
+		return inspect_itunes_sources(app);
+	}
+
 	inline value create_playlist(const value& app, const std::wstring& label, const device* requested)
 	{
 		constexpr IID user_playlist = {0x0a504ded, 0xa0b5, 0x465a, {0x8a, 0x94, 0x50, 0xe2, 0x0d, 0x7d, 0xf6, 0x92}};
@@ -254,7 +331,7 @@ namespace ipod::itunes
 			return app.create(label, nullptr).as(user_playlist);
 		auto current = find_touch(app);
 		if (!current || !current->details.matches(*requested))
-			throw std::runtime_error("The connected device changed. Select the destination again.");
+			throw std::runtime_error("The connected device changed. Check the iPod and retry.");
 		auto playlist = app.create(label, &current->source);
 		if (playlist.get(L"SourceID").number() != requested->id)
 			throw std::runtime_error("iTunes returned a playlist on a different source. No tracks were sent.");

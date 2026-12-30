@@ -16,7 +16,7 @@ void ipod_send_files::on_run()
 		m_process.set_steps(steps, tabsize(steps));
 		if (m_drive_scanner.use_itunes_for_transfer(m_process))
 		{
-			ipod::itunes::transfer(m_process, m_items, pfc::list_t<ipod::itunes::selected_playlist>(), false);
+			ipod::itunes::transfer(m_process, m_items, pfc::list_t<ipod::itunes::selected_playlist>());
 			return;
 		}
 

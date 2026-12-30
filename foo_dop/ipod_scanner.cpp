@@ -78,7 +78,7 @@ namespace ipod::tasks
 		case itunes::route::scan_failed:
 			throw pfc::exception("Windows could not enumerate USB devices. Reconnect the iPod and retry.");
 		case itunes::route::missing:
-			throw pfc::exception("No iPod detected. Connect the unlocked iPod by USB and wait for it to appear in iTunes.");
+			throw pfc::exception("No iPod detected. Connect the unlocked iPod by USB and wait for Windows to detect it.");
 		case itunes::route::itunes:
 			if (command == purpose::transfer)
 				return true;

@@ -33,7 +33,7 @@ public:
 			m_process.set_steps(steps, tabsize(steps));
 			if (m_drive_scanner.use_itunes_for_transfer(m_process))
 			{
-				ipod::itunes::transfer(m_process, metadb_handle_list(), m_playlists, false);
+				ipod::itunes::transfer(m_process, metadb_handle_list(), m_playlists);
 				return;
 			}
 			DOP_TRACK_ACTION;
@@ -263,7 +263,8 @@ public:
 			if (m_drive_scanner.use_itunes_for_transfer(m_process))
 			{
 				m_used_itunes = true;
-				ipod::itunes::transfer(m_process, m_items, m_playlists, m_remove_playlists);
+				ipod::itunes::transfer(m_process, m_items, m_playlists,
+					m_remove_playlists ? ipod::itunes::transfer_mode::media_library : ipod::itunes::transfer_mode::selection);
 				return;
 			}
 			DOP_TRACK_ACTION;

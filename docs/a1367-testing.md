@@ -4,23 +4,24 @@ Target hardware is iPod touch 4G, Apple product iPod4,1, USB 05AC:129E, iOS 6.1.
 
 ## Before connecting
 
-- Keep independent copies of existing music and playlists. Check the iTunes automatic sync preference before plugging in. Do not switch a populated device to a different library or accept a replacement prompt.
-- Start with the mobile driver disabled. Select a FLAC, a stream or a missing file. Preflight should stop before a playlist is created.
-- With desktop iTunes open and no iPod, select two known-good MP3 or AAC/M4A tracks. Include a Unicode path and a repeated path. Only the PC destination should be enabled. Cancel and verify no new playlist. Repeat with the PC option and check the two files appear once in selection order.
+- Keep independent copies of existing music and playlists. Prevent automatic device sync in iTunes before plugging in. Do not switch a populated device to another library or accept a replacement prompt.
+- Start with the mobile driver disabled and iTunes closed. Choose **iPod > Add to iTunes on this PC** on an unsupported or missing file. The command should stop before launch.
+- With desktop iTunes open and no iPod, select two known-good MP3 or AAC/M4A tracks. Include a Unicode path and a repeated path. Run the PC command. Verify the preview names this PC and the existing window stays open. Cancel and check no new playlist. Repeat and continue. Both files should appear once in selection order.
 
-## Regression check for Synchronise
+## Startup and preview
 
-- Leave mobile device support off. With desktop iTunes showing the USB A1367, check **File > iPod > Properties**. Expect the USB model and, if iTunes exposes the source, the device name and firmware.
-- Make two local playlists containing the same test MP3 and one different track each. Add a FLAC to one list. In **Synchronise**, uncheck **Media library** and select both playlists. Expect the iTunes destination picker with two lists, three files and one skipped entry. Cancel. No playlist, deletion, eject or sync request should occur.
-- Repeat on the PC destination. Confirm both playlist names, the order of the supported tracks and the shared song in both playlists. Verify the device has not been targeted. Use fresh test names for further runs.
-- Repeat **Send playlists**, **Send to iPod** and **Sync with iPod** (if enabled) with one MP3. Verify that cancelling the picker never continues into native sync. With a classic iPod alone, verify the original sync preview still opens and cancel it.
+- Close iTunes. Connect only the A1367 with automatic sync disabled. **File > iPod > Properties** should show the USB model without starting iTunes. If iTunes is already open and exposes the device, expect its name and firmware.
+- Make two local playlists containing the same test MP3 and one different track each. Add a FLAC to one list. In **Synchronise**, uncheck **Media library** and select both playlists. Cancel the startup prompt. Confirm iTunes stays closed.
+- Repeat and choose **Enable and start**. Check iTunes minimises and device discovery finishes. Expect the usual preview with the iPod name, firmware, two new playlists, three files to add and one skipped entry. Verify Artist, Title and Action for visible rows and after scrolling. Choose **Stop**. Check that no playlist, deletion, eject or sync was requested.
+- Close iTunes after all background work completes and repeat. No startup prompt should appear. Clear the setting under **Preferences > Tools > iPod Manager > Mobile Devices** and verify the prompt returns on the next cold start. With iTunes already open, confirm the window state stays unchanged.
+- Repeat **Send playlists**, **Send to iPod** and **Sync with iPod** (if enabled) with one MP3. Verify that cancelling never continues into native sync. With a classic iPod alone, verify the original sync preview still opens and cancel it.
 
 ## USB import
 
-- Connect only the A1367. Wait for it to appear in iTunes. Confirm the destination dialog shows the expected name and version. Disconnect it while the dialog is open, then confirm. The stale target must be rejected.
-- On a device already configured for manual music management, try a single MP3 using **Add to iPod**. Check the new playlist and play the track in Music after iTunes finishes and the device is ejected. Verify existing music and playlists are intact.
-- If iTunes refuses the operation, record the error and the last confirmed track count. Check for an empty or partial playlist. Use the PC option and review the sync selection in iTunes. Never accept a prompt to replace existing music during this test.
-- With a second Apple player attached, the direct option should be unavailable. With only one device attached, stop an import between tracks. Check the reported count against iTunes and verify no unrequested retry.
+- Disconnect the A1367 during the preview, then confirm. The stale target must be rejected. Check that the component created no local playlist. Attach a second Apple player before starting a new transfer and verify the component blocks the ambiguous selection.
+- On a device already configured for manual music management, try a single MP3 using **Send to iPod** and **Continue**. Check the new playlist and play the track in Music after iTunes finishes and the device is ejected. Verify existing music and playlists are intact.
+- Test both playlists with fresh names. Check the supported tracks’ order and the shared song in both playlists. Stop a later import between tracks. Check the reported count against iTunes and verify no unrequested retry.
+- If iTunes refuses an operation, record the error and last confirmed track count. Check for an empty or partial playlist. Use the separate PC command for local import. Never accept a prompt to replace existing music during this test.
 
 ## Reading and regression checks
 
@@ -31,4 +32,4 @@ Target hardware is iPod touch 4G, Apple product iPod4,1, USB 05AC:129E, iOS 6.1.
 
 ## Scope of the automated tests
 
-The portable suites cover model and firmware classification, media path filtering, ambiguous USB devices, target changes, input extensions and simulated iTunes transfers. They do not prove driver compatibility, COM support in a given iTunes release, or playback on physical hardware.
+The portable suites cover model and firmware classification, media path filtering, ambiguous USB devices, target changes, input extensions, startup, cancellation and simulated iTunes transfers. The Windows suite also exercises property calls and errors with an IDispatch test double. These tests do not prove driver compatibility, COM support in a given iTunes release, or playback on physical hardware.

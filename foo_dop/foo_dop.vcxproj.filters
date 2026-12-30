@@ -108,6 +108,9 @@
     <ClInclude Include="send_to_itunes.h">
       <Filter>User Commands\Send Files</Filter>
     </ClInclude>
+    <ClInclude Include="itunes_preview.h">
+      <Filter>User Commands\Send Files</Filter>
+    </ClInclude>
     <ClInclude Include="send_files.h">
       <Filter>User Commands\Send Files</Filter>
     </ClInclude>
@@ -265,6 +268,9 @@
       <Filter>User Commands\Remove Files</Filter>
     </ClCompile>
     <ClCompile Include="send_to_itunes.cpp">
+      <Filter>User Commands\Send Files</Filter>
+    </ClCompile>
+    <ClCompile Include="itunes_preview.cpp">
       <Filter>User Commands\Send Files</Filter>
     </ClCompile>
     <ClCompile Include="send_files.cpp">

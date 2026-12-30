@@ -102,10 +102,10 @@
 #define IDC_ENCODER_MANAGER             1045
 #define IDC_VERIFY_ENCODER              1046
 #define IDC_MAX_BPS                     1050
-#define IDD_ITUNES_DESTINATION          209
-#define IDC_ITUNES_SUMMARY              1051
-#define IDC_ITUNES_DEVICE               1052
-#define IDC_ITUNES_PC                   1053
+#define IDD_ITUNES_START                209
+#define IDC_START_ITUNES                1051
+#define IDC_SYNC_DESCRIPTION            1052
+#define IDC_SYNC_NOTE                   1053
 #define IDC_STATIC                      -1
 
 // Next default values for new objects

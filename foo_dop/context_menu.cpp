@@ -85,7 +85,7 @@ private:
 		else if (p_index==5)
 			p_out="Update artwork";
 		else if (p_index==6)
-			p_out="Add to iTunes for iPod touch";
+			p_out="Add to iTunes on this PC";
 	}
 	virtual bool context_get_display(unsigned p_index,metadb_handle_list_cref p_data,pfc::string_base & p_out,unsigned & p_displayflags,const GUID & p_caller) {
 		PFC_ASSERT(p_index>=0 && p_index<get_num_items());
@@ -199,7 +199,7 @@ private:
 		else if (p_index==5)
 			p_out="Updates artwork stored in the iPod database for the specified file(s)"; 
 		else if (p_index==6)
-			p_out="Uses desktop iTunes to add selected files to a new playlist on the iPod touch or this PC.";
+			p_out="Adds the selection to a new playlist on this PC. The iPod is not targeted.";
 		return true;
 	}
 

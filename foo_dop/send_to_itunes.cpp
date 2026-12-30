@@ -2,48 +2,14 @@
 
 #include "actions_base.h"
 #include "itunes_automation.h"
-#include "resource.h"
+#include "itunes_preview.h"
 #include "send_to_itunes.h"
 
 #include <map>
-
 #include <set>
 
 namespace
 {
-	struct destination_prompt
-	{
-		std::wstring message;
-		bool has_device;
-
-		static INT_PTR CALLBACK procedure(HWND wnd, UINT msg, WPARAM wp, LPARAM lp)
-		{
-			if (msg == WM_INITDIALOG)
-			{
-				const auto& prompt = *reinterpret_cast<const destination_prompt*>(lp);
-				SetDlgItemTextW(wnd, IDC_ITUNES_SUMMARY, prompt.message.c_str());
-				EnableWindow(GetDlgItem(wnd, IDC_ITUNES_DEVICE), prompt.has_device);
-				return TRUE;
-			}
-			const auto button = LOWORD(wp);
-			if (msg == WM_COMMAND && (button == IDCANCEL || button == IDC_ITUNES_DEVICE || button == IDC_ITUNES_PC))
-			{
-				EndDialog(wnd, button);
-				return TRUE;
-			}
-			return FALSE;
-		}
-
-		INT_PTR show(HWND owner) const
-		{
-			const auto result = DialogBoxParamW(mmh::get_current_instance(), MAKEINTRESOURCEW(IDD_ITUNES_DESTINATION),
-				owner, procedure, reinterpret_cast<LPARAM>(this));
-			if (result == -1)
-				throw std::runtime_error("Could not display the iTunes destination dialog.");
-			return result;
-		}
-	};
-
 	struct path_less
 	{
 		bool operator()(const std::wstring& left, const std::wstring& right) const
@@ -61,12 +27,12 @@ namespace
 	struct transfer_plan
 	{
 		std::vector<batch> lists;
+		std::vector<ipod::itunes::preview_item> preview;
 		std::set<std::wstring, path_less> paths;
 		// Retain COM references only for tracks shared by several lists, and
 		// only for the lifetime of this transfer to one confirmed source.
 		std::map<std::wstring, std::optional<ipod::itunes::value>, path_less> shared;
 		size_t entries = 0;
-		size_t skipped = 0;
 
 		void include(std::wstring name, metadb_handle_list_cref tracks, threaded_process_v2_t& process)
 		{
@@ -78,19 +44,22 @@ namespace
 				pfc::string8 native;
 				if (tracks[i]->get_subsong_index() != 0 || !filesystem::g_get_native_path(tracks[i]->get_path(), native))
 				{
-					++skipped;
+					preview.push_back({tracks[i], true});
 					continue;
 				}
 				std::wstring path(pfc::stringcvt::string_wide_from_utf8(native).get_ptr());
 				if (!ipod::itunes::supported_file(path))
 				{
-					++skipped;
+					preview.push_back({tracks[i], true});
 					continue;
 				}
 				if (!seen.insert(path).second)
 					continue;
 				if (paths.insert(path).second)
+				{
 					ipod::itunes::require_file(path);
+					preview.push_back({tracks[i], false});
+				}
 				else
 					shared.try_emplace(path);
 				list.files.push_back(std::move(path));
@@ -110,6 +79,7 @@ namespace
 		void check() const { process.checkpoint(); }
 		auto now() const { return std::chrono::steady_clock::now(); }
 		void wait() const { process.get_abort().sleep(0.1); }
+		void wait_for_device() const { process.get_abort().sleep(0.4); }
 		void update(size_t done, size_t) const { process.update_progress_subpart_helper(done, total); }
 	};
 
@@ -131,11 +101,12 @@ namespace
 	private:
 		metadb_handle_list m_items;
 		explicit send_to_itunes(metadb_handle_list_cref items)
-			: ipod_action_v2_t("Add to iTunes for iPod touch"), m_items(items) {}
+			: ipod_action_v2_t("Add to iTunes on this PC"), m_items(items) {}
 
 		void on_run() override
 		{
-			ipod::itunes::transfer(m_process, m_items, pfc::list_t<ipod::itunes::selected_playlist>(), false);
+			ipod::itunes::transfer(m_process, m_items, pfc::list_t<ipod::itunes::selected_playlist>(),
+				ipod::itunes::transfer_mode::this_pc);
 		}
 	};
 }
@@ -154,8 +125,9 @@ namespace ipod::itunes
 		try
 		{
 			coinitialise_scope apartment(COINIT_APARTMENTTHREADED);
-			auto app = value::connect();
-			if (auto target = find_touch(app))
+			if (!value::is_running())
+				msg << "Use Synchronise to add playlists. iTunes can start when needed.";
+			else if (auto target = find_touch(value::connect()))
 			{
 				msg << "Name: " << pfc::stringcvt::string_utf8_from_wide(target->details.name.c_str())
 					<< "\r\niOS: " << pfc::stringcvt::string_utf8_from_wide(target->details.version.c_str())
@@ -173,11 +145,12 @@ namespace ipod::itunes
 	}
 
 	void transfer(threaded_process_v2_t& process, metadb_handle_list_cref tracks,
-		const pfc::list_base_const_t<selected_playlist>& playlists, bool media_library)
+		const pfc::list_base_const_t<selected_playlist>& playlists, transfer_mode mode)
 	{
 		pfc::string8 report;
 		size_t accepted = 0, created = 0;
-		bool direct = false;
+		const bool direct = mode != transfer_mode::this_pc;
+		bool attempted = false;
 		try
 		{
 			t_uint32 steps[] = {1};
@@ -186,7 +159,7 @@ namespace ipod::itunes
 			coinitialise_scope apartment(COINIT_APARTMENTTHREADED);
 			transfer_plan plan;
 			if (tracks.get_count())
-				plan.include(media_library ? L"foobar2000 - Media Library" : default_label(), tracks, process);
+				plan.include(mode == transfer_mode::media_library ? L"foobar2000 - Media Library" : default_label(), tracks, process);
 			for (t_size i = 0; i < playlists.get_count(); ++i)
 			{
 				const auto& list = playlists[i];
@@ -194,52 +167,53 @@ namespace ipod::itunes
 				plan.include(name.empty() ? default_label() : std::move(name), list.items, process);
 			}
 			if (!plan.entries)
-				throw std::runtime_error(plan.skipped
+				throw std::runtime_error(!plan.preview.empty()
 					? "Choose local MP3, M4A, AAC, WAV or AIFF files. Convert FLAC or cue tracks in foobar2000 first."
 					: "Select a non-empty playlist, the media library or at least one audio file.");
 
-			process.update_text("Connecting to iTunes");
-			auto app = value::connect();
-			std::optional<device> candidate;
-			try
-			{
-				if (auto target = find_touch(app))
-					candidate = target->details;
-			}
-			catch (const std::runtime_error& ex)
-			{
-				console::formatter() << "iPod manager: Device lookup failed. " << ex.what();
-			}
-
+			progress_adapter progress{process, plan.entries};
 			process.checkpoint();
-			destination_prompt prompt{L"New playlists: " + std::to_wstring(plan.lists.size())
-				+ L"    Files: " + std::to_wstring(plan.paths.size()), candidate.has_value()};
-			if (plan.skipped)
-				prompt.message += L"    Unsupported entries skipped: " + std::to_wstring(plan.skipped);
-			prompt.message += L"\nAdds only. Nothing will be removed or ejected. Repeating a transfer may create duplicates.\n\n";
-			if (candidate)
-			{
-				prompt.message += L"Device: " + candidate->name + L" (iOS " + candidate->version + L")\n"
-					L"Choose the iPod only for manual music management. Otherwise, add to this PC and review sync in iTunes.";
-			}
-			else
-			{
-				prompt.message += inspect_usb().unambiguous()
-					? L"Windows sees the iPod touch, but iTunes did not expose a compatible device. "
-					: L"Connect only the iPod touch by USB. ";
-				prompt.message += L"Wait for it to appear in iTunes and retry, or add to this PC for later sync.";
-			}
-			const auto choice = prompt.show(process.get_wnd());
-			direct = candidate && choice == IDC_ITUNES_DEVICE;
-			if (!direct && choice != IDC_ITUNES_PC)
+			auto app = connect_for_transfer<value>([&](bool running) {
+				if (!running && !confirm_startup(process))
+					return false;
+				process.checkpoint();
+				if (direct || !running)
+				{
+					const auto usb = inspect_usb();
+					const bool pc_only = !direct && usb.complete && !usb.touches && !usb.other_apple_players;
+					if (!pc_only && !usb.unambiguous())
+						throw std::runtime_error("Check the USB connection and disconnect other Apple players before continuing.");
+				}
+				process.update_text(running ? "Connecting to iTunes" : "Starting iTunes");
+				return true;
+			}, [](const char* reason) {
+				console::formatter() << "iPod manager: Could not minimise iTunes. " << reason;
+			});
+			if (!app)
 				return;
 
-			progress_adapter progress{process, plan.entries};
+			std::optional<device> candidate;
+			if (direct)
+			{
+				process.update_text("Waiting for iPod touch");
+				candidate = wait_for_device(progress, inspect_usb, [&]() -> std::optional<device> {
+					if (auto target = inspect_itunes_sources(*app))
+						return std::move(target->details);
+					return {};
+				});
+			}
+
+			process.update_text("Review the selected tracks");
+			const auto* target = direct ? &candidate.value() : nullptr;
+			if (!confirm_transfer(process, std::move(plan.preview), plan.lists.size(), target))
+				return;
+
 			for (const auto& list : plan.lists)
 			{
 				process.checkpoint();
 				process.update_text(direct ? "Adding to the iPod via iTunes" : "Adding to iTunes on this PC");
-				auto playlist = create_playlist(app, list.name, direct ? &*candidate : nullptr);
+				attempted = true;
+				auto playlist = create_playlist(*app, list.name, target);
 				++created;
 				add_tracks(playlist, list.files, progress, accepted, plan.shared);
 			}
@@ -253,17 +227,17 @@ namespace ipod::itunes
 		}
 		catch (const exception_aborted&)
 		{
+			if (!attempted)
+				return;
 			report << "Stopped.";
 		}
 		catch (const std::exception& ex)
 		{
 			report << ex.what();
 		}
-		if (direct && !created)
-			report << "\r\n\r\nCheck that music is managed manually or select the PC destination instead.";
 		if (created)
 			report << "\r\n\r\nConfirmed entries: " << accepted << ". An in-progress copy may still finish.";
-		if (direct || created)
+		if (attempted)
 			report << "\r\nCheck iTunes before retrying.";
 		fbh::show_info_box_threadsafe("iPod touch - iTunes", report, OIC_WARNING);
 	}

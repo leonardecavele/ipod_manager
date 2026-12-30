@@ -1,9 +1,11 @@
 #pragma once
 
 #include <chrono>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace ipod::itunes
@@ -97,6 +99,61 @@ namespace ipod::itunes
 				ch += L'a' - L'A';
 		return extension == L"mp3" || extension == L"m4a" || extension == L"aac"
 			|| extension == L"wav" || extension == L"aif" || extension == L"aiff";
+	}
+
+	// Check again at activation. The user may have opened iTunes while the
+	// startup prompt was on screen. Only minimise a session we started.
+	template<class Session, class Confirm, class OnWarning>
+	std::optional<Session> connect_for_transfer(Confirm confirm, OnWarning warn)
+	{
+		const bool running = Session::is_running();
+		if (!confirm(running))
+			return {};
+		bool started = false;
+		auto app = Session::connect(!running, &started);
+		if (started)
+		{
+			try
+			{
+				app.minimize_browser();
+			}
+			catch (const std::runtime_error& ex)
+			{
+				// A window-management failure must not trigger another launch.
+				warn(ex.what());
+			}
+		}
+		return std::optional<Session>(std::move(app));
+	}
+
+	// iTunes can accept Automation calls before it publishes the USB source.
+	// Only read-only source lookups may be retried, never a playlist write.
+	template<class Progress, class Usb, class Sources>
+	device wait_for_device(Progress& progress, Usb usb, Sources sources)
+	{
+		const auto deadline = progress.now() + std::chrono::seconds(20);
+		unsigned failures = 0;
+		for (;;)
+		{
+			progress.check();
+			if (!usb().unambiguous())
+				throw std::runtime_error("Connect only the iPod touch 4G by USB and try again.");
+			try
+			{
+				if (auto target = sources())
+					return std::move(*target);
+				failures = 0;
+			}
+			catch (const std::runtime_error&)
+			{
+				if (++failures >= 3)
+					throw;
+			}
+			if (progress.now() >= deadline)
+				throw std::runtime_error("iTunes did not report a single compatible iPod touch. "
+					"Check the device and any open dialogs in iTunes, then try again.");
+			progress.wait_for_device();
+		}
 	}
 
 	// Add one file at a time to preserve order. Never retry a write after an

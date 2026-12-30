@@ -8,7 +8,7 @@ DECLARE_COMPONENT_VERSION_COPY("iPod manager",
 pfc::string8()
 	<< g_version.m_major << "."
 	<< g_version.m_minor1 << "."
-	<< g_version.m_minor2 << "-touch.2"
+	<< g_version.m_minor2 << "-touch.3"
 	,
 "compiled: " __DATE__ "\n"
 "Independent iPod touch 4G fork (experimental)\n"

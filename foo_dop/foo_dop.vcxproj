@@ -170,6 +170,7 @@
     <ClInclude Include="itunes_automation.h" />
     <ClInclude Include="itunes_transfer.h" />
     <ClInclude Include="send_to_itunes.h" />
+    <ClInclude Include="itunes_preview.h" />
     <ClInclude Include="send_files.h" />
     <ClInclude Include="shadowdb.h" />
     <ClInclude Include="shell.h" />
@@ -239,6 +240,7 @@
     <ClCompile Include="remove_files.cpp" />
     <ClCompile Include="results.cpp" />
     <ClCompile Include="send_to_itunes.cpp" />
+    <ClCompile Include="itunes_preview.cpp" />
     <ClCompile Include="send_files.cpp" />
     <ClCompile Include="shell.cpp" />
     <ClCompile Include="smart_playlist_editor.cpp" />

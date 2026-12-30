@@ -1,5 +1,12 @@
 # iPod manager for foobar2000 changelog
 
+## 0.7.3-touch.3 (experimental fork)
+
+- Start desktop iTunes on demand after opt-in. Minimise only a newly started window and wait for device discovery.
+- Reuse the Synchronise preview for A1367 transfers, including a per-track action, skipped files and the destination device.
+- Move the PC library option to the separate **Add to iTunes on this PC** context command.
+- Surface iTunes Automation error details and test the window controls with a simulated COM server.
+
 ## 0.7.3-touch.2 (experimental fork)
 
 - Fix “No iPod found” in Synchronise when the A1367 is present on USB without a registered mobile drive.

@@ -423,7 +423,7 @@ inline void ensure_mobile_device_writable(const mobile_device_handle::ptr & devi
 {
 	if (device.is_valid() && device->m_touch_4g_read_only)
 		throw exception_io_write_protected("This iPod touch is read-only in iPod manager. "
-			"To transfer music, select tracks in foobar2000 and choose iPod > Add to iTunes for iPod touch.");
+			"To add music, select tracks and choose iPod > Send to iPod.");
 }
 
 class ipod_device_t : public pfc::refcounted_object_root

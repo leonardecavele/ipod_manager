@@ -237,15 +237,15 @@ BEGIN
     PUSHBUTTON      "Cancel",IDCANCEL,192,20,50,14
 END
 
-IDD_ITUNES_DESTINATION DIALOGEX 0, 0, 305, 137
+IDD_ITUNES_START DIALOGEX 0, 0, 294, 104
 STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
-CAPTION "iPod touch - Choose destination"
-FONT 9, "Segoe UI", 0, 0, 0x1
+CAPTION "iPod Manager"
+FONT 8, "Tahoma", 400, 0, 0x0
 BEGIN
-    LTEXT           "",IDC_ITUNES_SUMMARY,12,10,281,93,SS_NOPREFIX
-    DEFPUSHBUTTON   "Cancel",IDCANCEL,236,111,57,15
-    PUSHBUTTON      "Add to iPod",IDC_ITUNES_DEVICE,79,111,67,15
-    PUSHBUTTON      "Add to this PC",IDC_ITUNES_PC,151,111,80,15
+    LTEXT           "Start iTunes automatically for music transfers?",IDC_STATIC,11,10,272,10
+    LTEXT           "iPod Manager will start iTunes minimised when needed. iTunes can sync connected devices as soon as it opens.\r\n\r\nBefore continuing, disable automatic sync in iTunes. For direct transfers, enable manual music management on your iPod.",IDC_STATIC,11,25,272,48
+    DEFPUSHBUTTON   "Cancel",IDCANCEL,233,80,50,14
+    PUSHBUTTON      "Enable and start",IDOK,149,80,78,14
 END
 
 IDD_MOBILE DIALOGEX 0, 0, 313, 283
@@ -257,7 +257,11 @@ BEGIN
     CONTROL         "",IDC_STATIC,"Static",SS_GRAYFRAME | SS_SUNKEN | WS_GROUP,87,15,215,1,WS_EX_STATICEDGE
     LTEXT           "Enable this setting to browse an iPod touch, iPhone or iPad. Changing this setting requires a restart of foobar2000.\r\n\r\nIf enabled, you should close foobar2000 when updating iTunes.",IDC_STATIC,11,28,291,36
     CONTROL         "Enable mobile device support",IDC_ENABLED,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,11,71,109,10
-    LTEXT           "iPod touch 4G (A1367) on iOS 5 or 6 is read-only here. To add music, open iTunes and right-click tracks in foobar2000. Choose iPod > Add to iTunes for iPod touch. This also works with the setting above turned off.",IDC_STATIC,11,94,291,44
+    LTEXT           "iPod touch transfers",IDC_STATIC,11,100,66,8
+    CONTROL         "",IDC_STATIC,"Static",SS_GRAYFRAME | SS_SUNKEN | WS_GROUP,81,104,221,1,WS_EX_STATICEDGE
+    CONTROL         "Start iTunes automatically for music transfers",IDC_START_ITUNES,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,11,117,291,10
+    LTEXT           "Disable automatic sync in iTunes before enabling this option. iPod Manager minimises iTunes only when it starts it. You can turn this option off at any time.",IDC_STATIC,11,134,291,30
+    LTEXT           "For iPod touch 4G on iOS 5 or 6, enable manual music management in iTunes. Use Synchronise or Send to iPod to add music. These commands work even with mobile device support turned off.",IDC_STATIC,11,169,291,38
 END
 
 IDD_BEHAVIOUR DIALOGEX 0, 0, 313, 283
@@ -271,8 +275,8 @@ BEGIN
     EDITTEXT        IDC_SORTLIBRARYSCRIPT,11,43,291,13,ES_AUTOHSCROLL
     LTEXT           "Synchronisation",IDC_STATIC,11,80,52,8
     CONTROL         "",IDC_STATIC,"Static",SS_GRAYFRAME | SS_SUNKEN | WS_GROUP,66,84,236,1,WS_EX_STATICEDGE
-    CONTROL         "Sync without displaying a confirmation window",IDC_QUIETSYNC,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,11,96,169,10
+    CONTROL         "Skip confirmation for native sync (excludes iTunes transfers)",IDC_QUIETSYNC,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,11,96,270,10
     LTEXT           "Devices view",IDC_STATIC,11,128,42,8
     CONTROL         "",IDC_STATIC,"Static",SS_GRAYFRAME | SS_SUNKEN | WS_GROUP,57,132,245,1,WS_EX_STATICEDGE
     CONTROL         "Autosend selection to playlist:",IDC_AUTOSEND,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,11,145,112,10
@@ -287,9 +291,9 @@ BEGIN
     DEFPUSHBUTTON   "Continue",IDOK,286,251,50,14
     PUSHBUTTON      "Stop",IDCANCEL,342,251,50,14
     CONTROL         "",IDC_LIST,"SysListView32",LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_ALIGNLEFT | WS_BORDER | WS_TABSTOP,14,18,378,193
-    LTEXT           "Note: In addition, the playlists on your iPod will be modified.",IDC_STATIC,14,228,378,8
-    LTEXT           "",IDC_TOTALADD,14,216,193,8
-    LTEXT           "The following tracks will be added or removed:",IDC_STATIC,14,7,155,8
+    LTEXT           "Note: In addition, the playlists on your iPod will be modified.",IDC_SYNC_NOTE,14,228,378,19
+    LTEXT           "",IDC_TOTALADD,14,216,378,9
+    LTEXT           "The following tracks will be added or removed:",IDC_SYNC_DESCRIPTION,14,7,378,9,SS_NOPREFIX | SS_ENDELLIPSIS
 END
 
 IDD_CONVERSION DIALOGEX 0, 0, 315, 283

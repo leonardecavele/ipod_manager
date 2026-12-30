@@ -2,18 +2,26 @@
 
 Independent Windows fork of [musicmusic’s iPod manager](https://github.com/reupen/ipod_manager), based on [08e0657](https://github.com/reupen/ipod_manager/commit/08e0657b5ee09bd05cdb60273e1a139205d4d3f6). The original project and release downloads are at [yuo.be](https://yuo.be/ipod-manager).
 
-**0.7.3-touch.2 · Experimental · foobar2000 x86**
+**0.7.3-touch.3 · Experimental · foobar2000 x86**
 
 The target is the **iPod touch (4th generation), A1367, iPod4,1**, specifically iOS 6.1.6. A physical-device test is still required. The upstream component recognised this hardware but did not support native library writes on iOS 5 or later.
 
 ## Add music on iOS 6.1.6
 
-- Use the 32-bit Windows version of foobar2000 and desktop iTunes with its COM interface. The Windows OS itself can be 64-bit. The iTunes command works independently of the component’s optional legacy mobile driver.
-- Back up irreplaceable music first. Open iTunes and check automatic sync settings before plugging in the iPod. Leave other Apple players disconnected. Cancel any **Erase and Sync** or **Remove and Sync** prompt if you need to keep the current content.
-- Open **File > iPod > Properties** to check detection. A USB-only touch can show its model and, when available, the device name and iOS version from iTunes even with the legacy mobile option off.
-- In **File > iPod > Synchronise**, select a small playlist for the first test. Leave **Media library** unchecked unless you intend to add the entire library. **Send playlists**, **Send to iPod** and **Sync with iPod** use the same destination dialog for a USB-only or read-only A1367. **Add to iTunes for iPod touch** also lets you prepare a playlist with the device disconnected.
-- Review the file, playlist and skipped item counts. **Add to iPod** asks iTunes to add the files to new playlists on the named device. Confirm the name and firmware. This requires manual music management and an iTunes version that permits playlist creation and file additions on that device.
-- **Add to this PC** adds the files to new playlists in the desktop iTunes library. Review the playlists, then use [Apple’s sync controls](https://support.apple.com/en-us/108347) to transfer them. Use this route if the device button is disabled or iTunes refuses manual additions.
+Use foobar2000 for Windows **x86** with desktop iTunes and its COM interface. A 64-bit Windows installation is fine. You can leave the optional legacy mobile driver disabled.
+
+### One-time setup
+
+- Back up irreplaceable music. Before connecting the iPod, open **iTunes > Edit > Preferences > Devices** and prevent automatic syncing of iPods, iPhones and iPads. iTunes can otherwise start a sync when it opens, even if you cancel the component’s preview.
+- For direct transfers, check **Manually manage music and videos** in the iPod’s **Summary**. If iTunes offers to erase or replace content, cancel and use the PC command below. The component never changes these settings.
+
+### Transfer from foobar2000
+
+- Connect just the unlocked A1367 by USB. Choose **File > iPod > Synchronise**, uncheck **Media library** and select a small playlist for the first test.
+- With iTunes closed, choose **Enable and start** once to let iPod manager launch it for transfers. It tries to minimise the new window. iTunes may appear briefly or need attention. An existing window is left alone. To turn this off, uncheck **Start iTunes automatically for music transfers** under **Preferences > Tools > iPod Manager > Mobile Devices**.
+- Check the iPod name, iOS version and **Add** or **Skip** actions in the preview. Choose **Continue** to add the music or **Stop** to cancel. Let iTunes finish copying before ejecting. The component keeps iTunes open because copies may still be pending.
+- **Send playlists**, **Send to iPod** and **Sync with iPod** use the same preview for a USB-only or read-only A1367. **File > iPod > Properties** checks detection without requesting a launch.
+- To prepare a local playlist instead, right-click the tracks and select **iPod > Add to iTunes on this PC**. This command works with the iPod disconnected. Review the playlist and [Apple’s sync controls](https://support.apple.com/en-us/108347) before transferring. Device commands never fall back to the PC library.
 
 **On iOS 6 these commands only add music.** The plugin never requests a mirror sync, removes existing tracks or auto-ejects the touch. Each run creates fresh playlists and may duplicate previously transferred music. Selected playlists keep their names. The media library gets a separate playlist. Files shared between playlists in one run are imported once and linked to the other playlists.
 

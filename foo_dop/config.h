@@ -42,6 +42,7 @@ namespace settings
 	extern cfg_bool use_ipod_sorting,
 		sort_ipod_library,
 		mobile_devices_enabled,
+		start_itunes_for_transfers,
 		numbers_last,
 		use_fb2k_artwork,
 		devices_panel_autosend,

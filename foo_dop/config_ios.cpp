@@ -139,12 +139,16 @@ BOOL t_config_tab3::DialogProc(HWND wnd, UINT msg, WPARAM wp, LPARAM lp)
 			m_initialising = true;
 			m_wnd_enabled = GetDlgItem(wnd, IDC_ENABLED);
 			Button_SetCheck(m_wnd_enabled, settings::mobile_devices_enabled ? BST_CHECKED : BST_UNCHECKED);
+			CheckDlgButton(wnd, IDC_START_ITUNES, settings::start_itunes_for_transfers ? BST_CHECKED : BST_UNCHECKED);
 			m_initialising = false;
 		}
 		break;
 		case WM_COMMAND:
 			switch (wp)
 			{
+				case IDC_START_ITUNES | (BN_CLICKED << 16):
+					settings::start_itunes_for_transfers = IsDlgButtonChecked(wnd, IDC_START_ITUNES) == BST_CHECKED;
+					break;
 				case IDC_ENABLED | (BN_CLICKED << 16) :
 					settings::mobile_devices_enabled = Button_GetCheck(m_wnd_enabled) == BST_CHECKED;
 					break;
