@@ -8,6 +8,13 @@ Target hardware is iPod touch 4G, Apple product iPod4,1, USB 05AC:129E, iOS 6.1.
 - Start with the mobile driver disabled. Select a FLAC, a stream or a missing file. Preflight should stop before a playlist is created.
 - With desktop iTunes open and no iPod, select two known-good MP3 or AAC/M4A tracks. Include a Unicode path and a repeated path. Only the PC destination should be enabled. Cancel and verify no new playlist. Repeat with the PC option and check the two files appear once in selection order.
 
+## Regression check for Synchronise
+
+- Leave mobile device support off. With desktop iTunes showing the USB A1367, check **File > iPod > Properties**. Expect the USB model and, if iTunes exposes the source, the device name and firmware.
+- Make two local playlists containing the same test MP3 and one different track each. Add a FLAC to one list. In **Synchronise**, uncheck **Media library** and select both playlists. Expect the iTunes destination picker with two lists, three files and one skipped entry. Cancel. No playlist, deletion, eject or sync request should occur.
+- Repeat on the PC destination. Confirm both playlist names, the order of the supported tracks and the shared song in both playlists. Verify the device has not been targeted. Use fresh test names for further runs.
+- Repeat **Send playlists**, **Send to iPod** and **Sync with iPod** (if enabled) with one MP3. Verify that cancelling the picker never continues into native sync. With a classic iPod alone, verify the original sync preview still opens and cancel it.
+
 ## USB import
 
 - Connect only the A1367. Wait for it to appear in iTunes. Confirm the destination dialog shows the expected name and version. Disconnect it while the dialog is open, then confirm. The stale target must be rejected.

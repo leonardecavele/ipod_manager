@@ -1,5 +1,7 @@
 #include "../foo_dop/itunes_transfer.h"
 #include <iostream>
+#include <map>
+#include <optional>
 
 using namespace ipod::itunes;
 
@@ -7,10 +9,12 @@ namespace
 {
 	struct operation
 	{
+		std::wstring path;
 		int polls;
 		long tracks;
 		bool busy() { return polls-- > 0; }
 		long count() const { return tracks; }
+		std::wstring first_track() const { return path; }
 	};
 
 	struct playlist
@@ -25,8 +29,10 @@ namespace
 			if (disconnected && !received.empty())
 				throw std::runtime_error("device removed");
 			received.push_back(file);
-			return {polls, result};
+			return {file, polls, result};
 		}
+		int linked = 0;
+		void add_existing(const std::wstring& file) { received.push_back(file); ++linked; }
 		long count() const { return static_cast<long>(received.size()) - (incomplete ? 1 : 0); }
 	};
 
@@ -76,15 +82,24 @@ int main()
 	playlist list;
 	progress status;
 	size_t accepted = 0;
-	add_tracks(list, files, status, accepted);
+	std::map<std::wstring, std::optional<std::wstring>> shared;
+	shared.try_emplace(files.back());
+	add_tracks(list, files, status, accepted, shared);
 	CHECK(list.received == files && accepted == 2 && status.completed == 2);
 	CHECK(status.elapsed.count() == 60);
+
+	CHECK(list.linked == 0 && shared.at(files.back()) == files.back());
+	playlist second;
+	add_tracks(second, {files.back(), L"third.mp3"}, status, accepted, shared);
+	CHECK(second.linked == 1 && accepted == 4 && second.received.front() == files.back());
+	CHECK(second.received.back() == L"third.mp3");
+	shared.clear();
 
 	auto fails = [&](playlist test, int remaining, size_t confirmed, size_t attempts) {
 		progress watch;
 		watch.remaining = remaining;
 		size_t done = 0;
-		try { add_tracks(test, files, watch, done); }
+		try { add_tracks(test, files, watch, done, shared); }
 		catch (const std::runtime_error&)
 		{
 			return done == confirmed && watch.completed == confirmed && test.received.size() == attempts;

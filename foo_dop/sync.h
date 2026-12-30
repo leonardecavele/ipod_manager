@@ -6,6 +6,7 @@
 #include "file_remover.h"
 #include "resource.h"
 #include "sync_logic.h"
+#include "send_to_itunes.h"
 
 void g_EjectIPodDelayed();
 
@@ -19,12 +20,7 @@ public:
 	t_field_mappings m_mappings;
 	t_scan_items m_item_scanner;
 
-	class t_playlist
-	{
-	public:
-		pfc::string8 name;
-		metadb_handle_list items;
-	};
+	using t_playlist = ipod::itunes::selected_playlist;
 
 	virtual void on_run()
 	{
@@ -35,7 +31,11 @@ public:
 		{
 			t_uint32 steps[] = {1, 10, 30, 5, 40, 40, 1, 3};
 			m_process.set_steps(steps, tabsize(steps));
-			m_drive_scanner.run(m_process,m_process.get_abort());
+			if (m_drive_scanner.use_itunes_for_transfer(m_process))
+			{
+				ipod::itunes::transfer(m_process, metadb_handle_list(), m_playlists, false);
+				return;
+			}
 			DOP_TRACK_ACTION;
 			initialise();
 			m_process.advance_progresstep();
@@ -249,12 +249,7 @@ public:
 	t_field_mappings m_mappings;
 	t_scan_items m_item_scanner;
 
-	class t_playlist
-	{
-	public:
-		pfc::string8 name;
-		metadb_handle_list items;
-	};
+	using t_playlist = ipod::itunes::selected_playlist;
 
 	virtual void on_run()
 	{
@@ -265,7 +260,12 @@ public:
 		{
 			t_uint32 steps[] = {1, 5, 30, 1, 10, 50, 1, 3};
 			m_process.set_steps(steps, tabsize(steps));
-			m_drive_scanner.run(m_process,m_process.get_abort());
+			if (m_drive_scanner.use_itunes_for_transfer(m_process))
+			{
+				m_used_itunes = true;
+				ipod::itunes::transfer(m_process, m_items, m_playlists, m_remove_playlists);
+				return;
+			}
 			DOP_TRACK_ACTION;
 			initialise();
 			m_process.advance_progresstep();
@@ -490,6 +490,7 @@ private:
 	};
 	bool m_failed;
 	bool m_remove_playlists;
+	bool m_used_itunes = false;
 	metadb_handle_list m_items;
 	pfc::list_t<t_playlist> m_playlists;
 };

@@ -155,6 +155,7 @@
     <ClInclude Include="mobile_device_definitions.h" />
     <ClInclude Include="mobile_device_error.h" />
     <ClInclude Include="mobile_device_v2.h" />
+    <ClInclude Include="mobile_device_paths.h" />
     <ClInclude Include="mp4.h" />
     <ClInclude Include="photodb.h" />
     <ClInclude Include="photo_browser.h" />
@@ -168,6 +169,7 @@
     <ClInclude Include="touch_media.h" />
     <ClInclude Include="itunes_automation.h" />
     <ClInclude Include="itunes_transfer.h" />
+    <ClInclude Include="send_to_itunes.h" />
     <ClInclude Include="send_files.h" />
     <ClInclude Include="shadowdb.h" />
     <ClInclude Include="shell.h" />

@@ -1,6 +1,7 @@
 #include "stdafx.h"
 
 #include "send_files.h"
+#include "send_to_itunes.h"
 
 void ipod_send_files::on_run()
 {
@@ -13,7 +14,11 @@ void ipod_send_files::on_run()
 	{
 		t_uint32 steps[] = { 1, 10, 30, 5, m_items.get_count() * 3, 3 };
 		m_process.set_steps(steps, tabsize(steps));
-		m_drive_scanner.run(m_process, m_process.get_abort());
+		if (m_drive_scanner.use_itunes_for_transfer(m_process))
+		{
+			ipod::itunes::transfer(m_process, m_items, pfc::list_t<ipod::itunes::selected_playlist>(), false);
+			return;
+		}
 
 		DOP_TRACK_ACTION;
 

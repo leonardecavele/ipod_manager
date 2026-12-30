@@ -269,6 +269,10 @@ void g_EjectIPodDelayed()
 
 void ipod_sync::on_exit()
 	{
+		// iTunes may still be copying after confirmation. Never auto-eject
+		// or run legacy cleanup, even when the destination dialog was cancelled.
+		if (m_used_itunes)
+			return;
 		file_move_helper::g_on_deleted(m_remover.m_deleted_items);
 		if (!m_process.get_abort().is_aborting()/* && !m_failed*/)
 		{

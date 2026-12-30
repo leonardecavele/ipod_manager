@@ -6,7 +6,6 @@
 #include "remove_files.h"
 #include "send_files.h"
 
-void g_add_to_itunes(metadb_handle_list_cref items);
 void g_video_tagger_run(metadb_handle_list_cref p_handles);
 
 bool g_test_handles_on_ipod (bool b_on_ipod, const pfc::list_base_const_t<metadb_handle_ptr> & p_data)
@@ -92,7 +91,7 @@ private:
 		PFC_ASSERT(p_index>=0 && p_index<get_num_items());
 		get_item_name(p_index,p_out);
 		// iTunes Automation also works with the component's legacy mobile driver disabled.
-		if (p_index == 6)
+		if (p_index == 1 || p_index == 2 || p_index == 6)
 			return p_data.get_count() != 0;
 		return g_test_handles_on_ipod((p_index == 0 || p_index == 3 || p_index == 4 || p_index == 5), p_data);
 	}
@@ -190,13 +189,13 @@ private:
 		if (p_index==0)
 			p_out="Removes the specified files from your iPod"; 
 		else if (p_index==1)
-			p_out="Sends the specified files to the iPod"; 
+			p_out="Sends the specified files to the iPod, using iTunes for a read-only iPod touch.";
 		else if (p_index==3)
 			p_out="Updates metadata stored in the iPod database for the specified file(s)"; 
 		else if (p_index==4)
 			p_out="Determines gapless data for the selected files for gapless playback on the iPod."; 
 		else if (p_index==2)
-			p_out="Syncs with iPod with the specified files. Warning: This will erase files from your iPod."; 
+			p_out="Offers an additive transfer on iPod touch via iTunes. Warning: Native sync can erase files on other iPods.";
 		else if (p_index==5)
 			p_out="Updates artwork stored in the iPod database for the specified file(s)"; 
 		else if (p_index==6)

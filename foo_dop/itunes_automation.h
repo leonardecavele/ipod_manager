@@ -155,6 +155,19 @@ namespace ipod::itunes
 				throw std::runtime_error("iTunes did not accept this file. Check its format and availability.");
 			return status;
 		}
+		value first_track() const { return get(L"Tracks").item(1); }
+		void add_existing(value& track) const
+		{
+			const auto source = get(L"SourceID").number();
+			if (track.get(L"SourceID").number() != source)
+				throw std::runtime_error("Cannot reuse a track from a different iTunes source.");
+			VARIANT arg{};
+			arg.vt = VT_BYREF | VT_VARIANT;
+			arg.pvarVal = &track.data;
+			auto added = invoke(L"AddTrack", DISPATCH_METHOD, &arg, 1);
+			if (added.get(L"SourceID").number() != source)
+				throw std::runtime_error("iTunes did not confirm the track on the selected source.");
+		}
 		bool busy() const
 		{
 			auto flag = get(L"InProgress");
@@ -172,11 +185,11 @@ namespace ipod::itunes
 	};
 
 	// Count physical devices, not the individual interfaces of composite devices.
-	inline bool single_touch_usb()
+	inline usb_inventory inspect_usb()
 	{
 		const auto devices = SetupDiGetClassDevsW(nullptr, L"USB", nullptr, DIGCF_PRESENT | DIGCF_ALLCLASSES);
 		if (devices == INVALID_HANDLE_VALUE)
-			return false;
+			return {0, 0, false};
 		SP_DEVINFO_DATA info{};
 		info.cbSize = sizeof(info);
 		usb_inventory inventory;
@@ -197,7 +210,8 @@ namespace ipod::itunes
 			inventory.observe(id);
 		}
 		SetupDiDestroyDeviceInfoList(devices);
-		return complete && inventory.unambiguous();
+		inventory.complete = complete;
+		return inventory;
 	}
 
 	struct target
@@ -208,7 +222,7 @@ namespace ipod::itunes
 
 	inline std::optional<target> find_touch(const value& app)
 	{
-		if (!single_touch_usb())
+		if (!inspect_usb().unambiguous())
 			return {};
 		auto sources = app.get(L"Sources");
 		std::optional<target> selected;

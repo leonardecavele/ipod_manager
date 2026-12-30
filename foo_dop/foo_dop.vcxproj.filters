@@ -105,6 +105,9 @@
     <ClInclude Include="itunes_transfer.h">
       <Filter>User Commands\Send Files</Filter>
     </ClInclude>
+    <ClInclude Include="send_to_itunes.h">
+      <Filter>User Commands\Send Files</Filter>
+    </ClInclude>
     <ClInclude Include="send_files.h">
       <Filter>User Commands\Send Files</Filter>
     </ClInclude>
@@ -193,6 +196,9 @@
       <Filter>Mobile Device</Filter>
     </ClInclude>
     <ClInclude Include="mobile_device_v2.h">
+      <Filter>Mobile Device</Filter>
+    </ClInclude>
+    <ClInclude Include="mobile_device_paths.h">
       <Filter>Mobile Device</Filter>
     </ClInclude>
     <ClInclude Include="bplist.h" />

@@ -1,5 +1,13 @@
 # iPod manager for foobar2000 changelog
 
+## 0.7.3-touch.2 (experimental fork)
+
+- Fix “No iPod found” in Synchronise when the A1367 is present on USB without a registered mobile drive.
+- Route Sync with iPod, Send to iPod and Send playlists through the same iTunes confirmation for this device.
+- Keep selected playlists separate and link shared files within a transfer. Show skipped entries before adding anything. Repeated runs can create duplicates.
+- Support USB-only Properties, wait for pending native registration and recognise merged Apple driver installations for optional read-only access.
+- Keep the native database writer, automatic removal and delayed eject out of the iTunes path.
+
 ## 0.7.3-touch.1 (experimental fork)
 
 - Identify A1367 by USB or Apple product type and show its direct access mode.

@@ -2,7 +2,7 @@
 
 Independent Windows fork of [musicmusic’s iPod manager](https://github.com/reupen/ipod_manager), based on [08e0657](https://github.com/reupen/ipod_manager/commit/08e0657b5ee09bd05cdb60273e1a139205d4d3f6). The original project and release downloads are at [yuo.be](https://yuo.be/ipod-manager).
 
-**0.7.3-touch.1 · Experimental · foobar2000 x86**
+**0.7.3-touch.2 · Experimental · foobar2000 x86**
 
 The target is the **iPod touch (4th generation), A1367, iPod4,1**, specifically iOS 6.1.6. A physical-device test is still required. The upstream component recognised this hardware but did not support native library writes on iOS 5 or later.
 
@@ -10,19 +10,22 @@ The target is the **iPod touch (4th generation), A1367, iPod4,1**, specifically 
 
 - Use the 32-bit Windows version of foobar2000 and desktop iTunes with its COM interface. The Windows OS itself can be 64-bit. The iTunes command works independently of the component’s optional legacy mobile driver.
 - Back up irreplaceable music first. Open iTunes and check automatic sync settings before plugging in the iPod. Leave other Apple players disconnected. Cancel any **Erase and Sync** or **Remove and Sync** prompt if you need to keep the current content.
-- Select a few local files in foobar2000. Right-click and choose **iPod > Add to iTunes for iPod touch**.
-- **Add to iPod** asks iTunes to create a fresh playlist on the named device and add the files. Confirm the name and firmware. This requires manual music management and an iTunes version that permits playlist creation and file additions on that device.
-- **Add to this PC** adds the files to a new playlist in the desktop iTunes library. Review the playlist, then use [Apple’s sync controls](https://support.apple.com/en-us/108347) to transfer it. Use this route if the device button is disabled or iTunes refuses manual additions.
+- Open **File > iPod > Properties** to check detection. A USB-only touch can show its model and, when available, the device name and iOS version from iTunes even with the legacy mobile option off.
+- In **File > iPod > Synchronise**, select a small playlist for the first test. Leave **Media library** unchecked unless you intend to add the entire library. **Send playlists**, **Send to iPod** and **Sync with iPod** use the same destination dialog for a USB-only or read-only A1367. **Add to iTunes for iPod touch** also lets you prepare a playlist with the device disconnected.
+- Review the file, playlist and skipped item counts. **Add to iPod** asks iTunes to add the files to new playlists on the named device. Confirm the name and firmware. This requires manual music management and an iTunes version that permits playlist creation and file additions on that device.
+- **Add to this PC** adds the files to new playlists in the desktop iTunes library. Review the playlists, then use [Apple’s sync controls](https://support.apple.com/en-us/108347) to transfer them. Use this route if the device button is disabled or iTunes refuses manual additions.
+
+**On iOS 6 these commands only add music.** The plugin never requests a mirror sync, removes existing tracks or auto-ejects the touch. Each run creates fresh playlists and may duplicate previously transferred music. Selected playlists keep their names. The media library gets a separate playlist. Files shared between playlists in one run are imported once and linked to the other playlists.
 
 The component checks that one USB A1367 and one compatible iTunes device source are visible. It rechecks the source ID, name and version after confirmation. The COM interface does not verify the device serial number. A device visible only over Wi-Fi cannot be targeted directly.
 
-Each batch preserves the order of the first occurrence of each file path. Supported input extensions are MP3, M4A, AAC, WAV, AIF and AIFF. The actual codec must also be supported by iTunes and the iPod. Convert FLAC or cue subsongs first with foobar2000. This route does not run the legacy tag remapping, ReplayGain conversion, artwork or transcoding pipeline.
+Each playlist preserves the order of the first occurrence of each file path. Supported input extensions are MP3, M4A, AAC, WAV, AIF and AIFF. The actual codec must also be supported by iTunes and the iPod. Unsupported entries such as FLAC or cue subsongs are counted and skipped. Convert them first with foobar2000. An inaccessible supported file stops the preflight before any playlist is created. This route does not run the legacy tag remapping, ReplayGain conversion, artwork or transcoding pipeline.
 
 **Stop** stops queuing tracks. An in-progress copy may finish. Check iTunes before retrying a partial import. New playlists and previously accepted items are left in place. The command never requests a full sync or deletes an existing playlist. iTunes retains its own sync settings.
 
 ## Read the device
 
-For **File > iPod > Load library**, the existing mobile driver requires compatible 32-bit Apple Mobile Device Support and Apple Application Support libraries. Enable mobile device support in iPod manager preferences and restart foobar2000. These legacy dependencies may be unavailable on current systems. If they fail to load, leave this option off and use the iTunes command above.
+For **File > iPod > Load library**, the existing mobile driver requires compatible 32-bit Apple Mobile Device Support and CoreFoundation libraries. Both combined and separate Apple Application Support installations are checked. Enable mobile device support in iPod manager preferences and restart foobar2000. These legacy dependencies may be unavailable on current systems. If they fail to load, leave this option off and use the iTunes command above.
 
 On an A1367 with iOS 5, iOS 6 or unverified firmware, the component scans the audio files that Apple File Conduit exposes under `/iTunes_Control/Music/Fxx`. It reads tags into the configured local playlist. A successful scan replaces that playlist’s contents with an undo backup. An empty, cancelled or failed scan leaves its previous contents alone. Access to these files depends on the device and Apple driver. This scan does not reconstruct the device’s playlists, ratings or play counts.
 

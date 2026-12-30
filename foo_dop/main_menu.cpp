@@ -125,7 +125,7 @@ public:
 
 	virtual const GUID & get_guid() const {return g_guid;}
 	virtual void get_name(pfc::string_base & p_out)const {p_out = "Synchronise...";};
-	virtual bool get_description(pfc::string_base & p_out) const {p_out = "Synchronises your iPod."; return true;}
+	virtual bool get_description(pfc::string_base & p_out) const {p_out = "Synchronises your iPod. On iPod touch, iTunes adds playlists without removing existing tracks."; return true;}
 	virtual void execute(service_ptr_t<service_base> p_callback) const
 	{
 		g_run_sync();
@@ -396,7 +396,11 @@ public:
 		try
 		{
 			ipod::tasks::drive_scanner_t & drives = m_drive_scanner;
-			drives.run();
+			if (drives.use_usb_properties(m_process))
+			{
+				ipod::itunes::show_usb_properties();
+				return;
+			}
 			pfc::string8 str, msg;
 			/*if (drives.m_ipods[0]->mobile)
 			{

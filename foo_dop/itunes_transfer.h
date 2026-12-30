@@ -28,6 +28,7 @@ namespace ipod::itunes
 	{
 		unsigned touches = 0;
 		unsigned other_apple_players = 0;
+		bool complete = true;
 
 		void observe(std::wstring_view id)
 		{
@@ -45,8 +46,24 @@ namespace ipod::itunes
 				++other_apple_players;
 		}
 
-		bool unambiguous() const { return touches == 1 && other_apple_players == 0; }
+		bool unambiguous() const { return complete && touches == 1 && other_apple_players == 0; }
 	};
+
+	// Native registration and USB enumeration are independent. In particular,
+	// a touch may be present even when the optional 32-bit driver is disabled.
+	enum class route { native, itunes, ambiguous, missing, scan_failed };
+
+	inline route select_route(usb_inventory usb, size_t registered, bool has_touch, bool read_only)
+	{
+		if ((registered > 1 && has_touch) || (registered && !has_touch && usb.touches)
+			|| ((usb.touches || has_touch) && (usb.touches > 1 || usb.other_apple_players)))
+			return route::ambiguous;
+		if (!usb.complete)
+			return route::scan_failed;
+		if (registered)
+			return read_only ? route::itunes : route::native;
+		return usb.unambiguous() ? route::itunes : route::missing;
+	}
 
 	inline bool supported_version(std::wstring_view version)
 	{
@@ -84,27 +101,35 @@ namespace ipod::itunes
 
 	// Add one file at a time to preserve order. Never retry a write after an
 	// ambiguous reply. Stop leaves already accepted items in the new playlist.
-	template<class Playlist, class Progress>
+	template<class Playlist, class Progress, class SharedTracks>
 	void add_tracks(Playlist& playlist, const std::vector<std::wstring>& files,
-		Progress& progress, size_t& accepted)
+		Progress& progress, size_t& accepted, SharedTracks& shared)
 	{
 		for (const auto& file : files)
 		{
 			progress.check();
-			auto status = playlist.add(file);
-			const auto deadline = progress.now() + std::chrono::minutes(2);
-			while (status.busy())
+			auto entry = shared.find(file);
+			if (entry != shared.end() && entry->second)
+				playlist.add_existing(*entry->second);
+			else
 			{
-				progress.check();
-				if (progress.now() >= deadline)
-					throw std::runtime_error("iTunes is still processing the last file. Check its status before retrying.");
-				progress.wait();
+				auto status = playlist.add(file);
+				const auto deadline = progress.now() + std::chrono::minutes(2);
+				while (status.busy())
+				{
+					progress.check();
+					if (progress.now() >= deadline)
+						throw std::runtime_error("iTunes is still processing the last file. Check its status before retrying.");
+					progress.wait();
+				}
+				if (status.count() != 1)
+					throw std::runtime_error("iTunes did not confirm one track for this file. Check its format and availability.");
+				if (entry != shared.end())
+					entry->second.emplace(status.first_track());
 			}
-			if (status.count() != 1)
-				throw std::runtime_error("iTunes did not confirm one track for this file. Check its format and availability.");
 			progress.update(++accepted, files.size());
 		}
-		if (playlist.count() != static_cast<long>(accepted))
+		if (playlist.count() != static_cast<long>(files.size()))
 			throw std::runtime_error("The playlist length reported by iTunes differs from the selection. Check it in iTunes.");
 	}
 }
