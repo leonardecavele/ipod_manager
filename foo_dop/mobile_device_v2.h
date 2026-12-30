@@ -38,7 +38,6 @@ struct mobile_device_functionlist
 	MDMP(AMDeviceStartSession);
 	MDMP(AMDeviceStartService);
 	MDMP(AMDeviceSecureStartService);
-	MDMP(AMDServiceConnectionInvalidate);
 	MDMP(AMDeviceStopSession);
 	MDMP(AMDevicePair);
 	MDMP(AMDeviceRetain);
@@ -48,9 +47,6 @@ struct mobile_device_functionlist
 	MDMP(AMDSecureShutdownNotificationProxy);
 	//MDMP(AMDeviceNotificationGetThreadHandle);
 	MDMP(AMDSecurePostNotification);
-	MDMP(AMDSecureListenForNotifications);
-	MDMP(AMDListenForNotifications);
-	MDMP(AMDSecureObserveNotification);
 	MDMP(AMDeviceCopyValue);
 
 	MDMP(AMSInitialize);
@@ -93,6 +89,13 @@ struct mobile_device_functionlist
 	MDMP(utrans_openU_4_0);
 	MDMP(utrans_close_4_0);
 	MDMP(utrans_transUChars_4_0);
+
+	bool can_sync() const
+	{
+		return AMDeviceSecureStartService && AMDSecurePostNotification && AMDSecureShutdownNotificationProxy
+			&& AMSInitialize && AMSCleanup && ucol_open_4_0 && ucol_close_4_0 && ucol_getSortKey_4_0
+			&& ucol_setAttribute_4_0 && ucol_getBound_4_0 && utrans_openU_4_0 && utrans_close_4_0 && utrans_transUChars_4_0;
+	}
 };
 
 class syslog_relay : mmh::Thread

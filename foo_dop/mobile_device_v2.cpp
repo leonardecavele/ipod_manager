@@ -1,116 +1,38 @@
 #include "stdafx.h"
 
 #include "plist.h"
+#include "mobile_device_paths.h"
 #include "touch_4g.h"
 
-namespace library_path_helpers
+namespace
 {
-	namespace folders {
-		void get_path_by_registry_value(const wchar_t * p_key, const wchar_t * p_value, pfc::array_t<WCHAR> & p_out, bool b_dir = true)
-		{
-			HKEY key = NULL;
-			DWORD err = RegOpenKeyEx (HKEY_LOCAL_MACHINE, p_key, NULL, KEY_READ, &key);
-			if (err !=ERROR_SUCCESS)
-				throw exception_win32(err);
-			pfc::array_t<WCHAR> buffer;
-			buffer.set_size(MAX_PATH + 1);
-			buffer.fill_null();
-			DWORD size = buffer.get_size() * sizeof(WCHAR);
-			DWORD type = NULL;
-			err = RegQueryValueEx (key, p_value, NULL, &type,  (LPBYTE)buffer.get_ptr(), &size);
-			RegCloseKey (key);
-			if (err !=ERROR_SUCCESS)
-				throw exception_win32(err);
-			if (type != REG_SZ)
-				throw pfc::exception("Expected REG_SZ value type");
-
-			t_size wstrlen = wcsnlen(buffer.get_ptr(), size);
-			p_out.append_fromptr(buffer.get_ptr(), wstrlen );
-
-			if (b_dir)
-			{
-				if (wstrlen && p_out[wstrlen-1] != '\\')
-					p_out.append_single('\\');
-			}
-		}
-		void get_appsupport_path(pfc::array_t<WCHAR> & p_out)
-		{
-			get_path_by_registry_value(L"SOFTWARE\\Apple Inc.\\Apple Application Support", L"InstallDir", p_out);
-		}
-		void get_mobiledevicesupport_path(pfc::array_t<WCHAR> & p_out)
-		{
-			get_path_by_registry_value(L"SOFTWARE\\Apple Inc.\\Apple Mobile Device Support", L"InstallDir", p_out);
-		}
-		void get_itunesmobiledevice_path(pfc::array_t<WCHAR> & p_out)
-		{
-			get_path_by_registry_value(L"SOFTWARE\\Apple Inc.\\Apple Mobile Device Support\\Shared", L"iTunesMobileDeviceDLL", p_out, false);
-		}
-		void get_qtsystem_path(pfc::array_t<WCHAR> & p_out)
-		{
-			get_path_by_registry_value(L"SOFTWARE\\Apple Computer, Inc.\\Quicktime", L"QTSysDir", p_out);
-#if 0
-			HKEY key = NULL;
-			DWORD err = RegOpenKeyEx (HKEY_LOCAL_MACHINE, L"SOFTWARE\\Apple Computer, Inc.\\Quicktime", NULL, KEY_READ, &key);
-			if (err !=ERROR_SUCCESS)
-				throw exception_win32(err);
-			pfc::array_t<WCHAR> buffer;
-			buffer.set_size(MAX_PATH + 1);
-			buffer.fill_null();
-			DWORD size = buffer.get_size() * sizeof(WCHAR);
-			DWORD type = NULL;
-			err = RegQueryValueEx (key, L"QTSysDir", NULL, &type,  (LPBYTE)buffer.get_ptr(), &size);
-			RegCloseKey (key);
-			if (err !=ERROR_SUCCESS)
-				throw exception_win32(err);
-			if (type != REG_SZ)
-				throw pfc::exception("Expected REG_SZ value type");
-
-			t_size wstrlen = wcsnlen(buffer.get_ptr(), size);
-			p_out.append_fromptr(buffer.get_ptr(), wstrlen );
-			if (wstrlen && p_out[wstrlen-1] != '\\')
-				p_out.append_single('\\');
-#endif
-		}
-		void get_commonfiles_path(pfc::array_t<WCHAR> & p_out)
-		{
-			t_size commonsize = GetEnvironmentVariable (L"CommonProgramFiles", NULL, NULL);
-			p_out.set_size(commonsize);
-			p_out.fill_null();
-			GetEnvironmentVariable (L"CommonProgramFiles", p_out.get_ptr(), p_out.get_size());
-			t_size wstrlen = wcsnlen(p_out.get_ptr(), commonsize);
-			p_out.set_size(wstrlen);
-			if (wstrlen && p_out[wstrlen-1] != '\\')
-				p_out.append_single('\\');
-		}
+	std::wstring apple_registry_path(const wchar_t* key, const wchar_t* name)
+	{
+		wchar_t path[MAX_PATH + 1]{};
+		DWORD bytes = sizeof(path);
+		if (RegGetValueW(HKEY_LOCAL_MACHINE, key, name, RRF_RT_REG_SZ, nullptr, path, &bytes) != ERROR_SUCCESS)
+			return {};
+		return path;
 	}
-	namespace libraries {
-		void get_qtmlclient_path(pfc::array_t<wchar_t> & p_out)
-		{
-			const wchar_t * p_qtmlclient = L"QTMLClient.dll";
-			folders::get_qtsystem_path(p_out);
-			p_out.append_fromptr(p_qtmlclient, wcslen(p_qtmlclient)+1);
-		}
-		void get_corefoundation_path(pfc::array_t<wchar_t> & p_corefoundation, pfc::array_t<wchar_t> & p_cfnetwork, pfc::array_t<wchar_t> & p_icuin)
-		{
-			const wchar_t * p_dll = L"CoreFoundation.dll", * p_cfnetworkstr = L"CFNetwork.dll", *p_icuinstr=L"icuin40.dll";
-			folders::get_appsupport_path(p_corefoundation);
-			p_cfnetwork.append_fromptr(p_corefoundation.get_ptr(), p_corefoundation.get_size());
-			p_icuin.append_fromptr(p_corefoundation.get_ptr(), p_corefoundation.get_size());
 
-			p_corefoundation.append_fromptr(p_dll, wcslen(p_dll)+1);
-			p_cfnetwork.append_fromptr(p_cfnetworkstr, wcslen(p_cfnetworkstr)+1);
-			p_icuin.append_fromptr(p_icuinstr, wcslen(p_icuinstr)+1);
-		}
-		void get_itunesmobiledevice_path(pfc::array_t<wchar_t> & p_out)
-		{
-			folders::get_itunesmobiledevice_path(p_out);
-			p_out.append_single(0);
-		}
+	bool library_exists(const std::wstring& path)
+	{
+		const auto attributes = GetFileAttributesW(path.c_str());
+		return attributes != INVALID_FILE_ATTRIBUTES && !(attributes & FILE_ATTRIBUTE_DIRECTORY);
+	}
+
+	HMODULE load_apple_library(const std::wstring& path)
+	{
+		// The resolved path is absolute. Keep dependency lookup local to this
+		// library and Windows where supported, without changing foobar2000's PATH.
+		auto module = LoadLibraryExW(path.c_str(), nullptr, LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32);
+		if (!module && GetLastError() == ERROR_INVALID_PARAMETER) // Windows 7 before KB2533623
+			module = LoadLibraryExW(path.c_str(), nullptr, LOAD_WITH_ALTERED_SEARCH_PATH);
+		return module;
 	}
 }
 
-
-#define MDGPA2(x, y) m_functions.##x = (p_##x##_t)GetProcAddress(y, #x)
+#define MDGPA2(x, y) m_functions.x = (p_##x##_t)GetProcAddress(y, #x)
 #define SafeMDGPA2(x, y) if (!(MDGPA2(x,y))) throw pfc::exception(pfc::string8() << "Failed to locate function " << #x)
 
 
@@ -199,6 +121,8 @@ void mobile_device_handle::initialise_international()
 {
 	in_mobile_device_api_handle_sync lockedAPI(m_api);
 	lockedAPI.ensure_valid();
+	if (!lockedAPI->can_sync())
+		throw pfc::exception("Legacy mobile collation support is unavailable.");
 
 	cfobject::object_t::ptr_t International_Locale, International_SortSections, International_SectionHeaders, International_NameTransform;
 	connect_lockdown();
@@ -287,6 +211,8 @@ void mobile_device_handle::do_before_sync()
 {
 	in_mobile_device_api_handle_sync lockedAPI(m_api);
 	lockedAPI.ensure_valid();
+	if (m_touch_4g_read_only || !lockedAPI->can_sync())
+		throw pfc::exception("Legacy mobile sync is unavailable for this device.");
 
 	try 
 	{
@@ -371,7 +297,7 @@ void mobile_device_handle::post_notification(CFStringRef notification, CFStringR
 	in_mobile_device_api_handle_sync lockedAPI(m_api);
 	lockedAPI.ensure_valid();
 	{
-		if (m_send_notification_proxy == nullptr)
+		if (m_send_notification_proxy == nullptr || !lockedAPI->AMDSecurePostNotification)
 			throw pfc::exception("Invalid service connection");
 		mach_error_t err = lockedAPI->AMDSecurePostNotification(m_send_notification_proxy, notification, userinfo);
 		if (err != MDERR_OK)
@@ -509,7 +435,7 @@ void mobile_device_handle::deinitialise()
 			m_pafc = NULL;
 			m_afc_service = INVALID_SOCKET;
 		}
-		if (m_notification_proxy != nullptr)
+		if (m_notification_proxy != nullptr && lockedAPI->AMDSecureShutdownNotificationProxy)
 		{
 			mach_error_t amret = lockedAPI->AMDSecureShutdownNotificationProxy(m_notification_proxy);
 			if (amret != MDERR_OK)
@@ -518,7 +444,7 @@ void mobile_device_handle::deinitialise()
 			lockedAPI->CFRelease(m_notification_proxy);
 			m_notification_proxy = nullptr;
 		}
-		if (m_send_notification_proxy != nullptr)
+		if (m_send_notification_proxy != nullptr && lockedAPI->AMDSecureShutdownNotificationProxy)
 		{
 			mach_error_t amret = lockedAPI->AMDSecureShutdownNotificationProxy(m_send_notification_proxy);
 			if (amret != MDERR_OK)
@@ -590,10 +516,10 @@ void mobile_device_api::register_notification()
 {
 	mach_error_t err = m_functions.AMDeviceNotificationSubscribe(g_on_AMD_notification, 0, 0, (unsigned)this, &m_am_device_notification);
 	Sleep(20); //hack fix for Apple lib issue on x86 OS
-	if (err != MDERR_OK)
-		console::formatter() << "iPod manager: Error: AMDeviceNotificationSubscribe returned " << pfc::format_hex(err, 8);
-	else
-		console::formatter() << "iPod manager: Listening for Apple mobile devices.";
+	if (err != MDERR_OK || !m_am_device_notification)
+		throw pfc::exception(pfc::string8() << "Apple Mobile Device Support could not start device detection ("
+			<< pfc::format_hex(err, 8) << "). Check that the Apple Mobile Device Service is running.");
+	console::formatter() << "iPod manager: Listening for Apple mobile devices.";
 }
 
 void mobile_device_api::initialise()
@@ -611,59 +537,25 @@ void mobile_device_api::initialise()
 
 void mobile_device_api::__initialise()
 {
-	pfc::array_t<wchar_t> pathQTMLClient, pathiTunesMobileDevice, pathCFNetwork, path_icuin;
+	m_functions = {};
+	const auto paths = ipod::mobile::resolve_libraries(
+		apple_registry_path(L"SOFTWARE\\Apple Inc.\\Apple Mobile Device Support\\Shared", L"iTunesMobileDeviceDLL"),
+		apple_registry_path(L"SOFTWARE\\Apple Inc.\\Apple Mobile Device Support", L"InstallDir"),
+		apple_registry_path(L"SOFTWARE\\Apple Inc.\\Apple Application Support", L"InstallDir"), library_exists);
+	if (!paths)
+		throw pfc::exception("Could not find 32-bit Apple Mobile Device Support and CoreFoundation. "
+			"Install compatible desktop iTunes components or use Add to iTunes for iPod touch to transfer files.");
 
-	bool b_CoreFoundation = true;
+	m_library_cfnetwork = load_apple_library(paths->support_dir + L"CFNetwork.dll");
+	m_library_corefoundation = load_apple_library(paths->support_dir + L"CoreFoundation.dll");
+	if (!m_library_corefoundation)
+		throw pfc::exception(pfc::string8() << "Failed to load 32-bit CoreFoundation.dll - " << format_win32_error(GetLastError()));
 
-	try 
-	{
-		library_path_helpers::libraries::get_corefoundation_path(pathQTMLClient, pathCFNetwork, path_icuin);
-	}
-	catch (const pfc::exception & ex)
-	{
-		b_CoreFoundation = false;
-		throw pfc::exception(pfc::string8() << "Please install or reinstall Apple Application Support.\n\n(Error: Failed to query registry for AAS directory - " << ex.what() << ")");
-#if 0
-		try 
-		{
-			library_path_helpers::libraries::get_qtmlclient_path(pathQTMLClient);
-		} 
-		catch (const pfc::exception & ex)
-		{
-			throw pfc::exception(pfc::string8() << "Failed to query registry for Quicktime system directory - " << ex.what());
-		}
-#endif
-	}
+	m_library_mobiledevice = load_apple_library(paths->mobile_device);
+	if (!m_library_mobiledevice)
+		throw pfc::exception(pfc::string8() << "Failed to load 32-bit Apple Mobile Device Support - " << format_win32_error(GetLastError()));
 
-	try 
-	{
-		library_path_helpers::libraries::get_itunesmobiledevice_path(pathiTunesMobileDevice);
-	}
-	catch (const pfc::exception & ex)
-	{
-		throw pfc::exception(pfc::string8() << "Please install or reinstall Apple Mobile Device Support.\n\n(Error: Failed to query registry for AMDS directory - " << ex.what() << ")");
-	}
-
-	DWORD wsaErr = 0;
-	WSADATA wsadata;
-	memset(&wsadata, 0, sizeof(wsadata));
-//	if (!(m_wsa_initialised = (wsaErr == WSAStartup(MAKEWORD(2,2), &wsadata))))
-//	{
-//		throw pfc::exception(pfc::string8() << "Windows Sockets initialisation failed. Error code: " << (unsigned)wsaErr);
-//	}
-
-	SetErrorMode(0);
-	//if (b_CoreFoundation)
-		m_library_cfnetwork = LoadLibraryEx(pathCFNetwork.get_ptr(), NULL, LOAD_WITH_ALTERED_SEARCH_PATH);
-
-	if (!(m_library_corefoundation = LoadLibraryEx(pathQTMLClient.get_ptr(), NULL, LOAD_WITH_ALTERED_SEARCH_PATH)))
-		throw pfc::exception(pfc::string8() << "Failed to load " << ( b_CoreFoundation ? "CoreFoundation" : "QTMLClient" ) << ".dll - " << format_win32_error(GetLastError()));
-
-	if (!(m_library_mobiledevice = LoadLibraryEx(pathiTunesMobileDevice.get_ptr(), NULL, LOAD_WITH_ALTERED_SEARCH_PATH)))
-		throw pfc::exception(pfc::string8() << "Failed to load iTunesMobileDevice.dll - " << format_win32_error(GetLastError()));
-
-	if (!(m_library_icuin = LoadLibraryEx(path_icuin.get_ptr(), NULL, LOAD_WITH_ALTERED_SEARCH_PATH)))
-		throw pfc::exception(pfc::string8() << "Failed to load icuin40.dll - " << format_win32_error(GetLastError()));
+	m_library_icuin = load_apple_library(paths->support_dir + L"icuin40.dll");
 
 	if (m_library_cfnetwork)
 	{
@@ -696,15 +588,12 @@ void mobile_device_api::__initialise()
 	SafeMDGPA2(AMDeviceNotificationSubscribe, m_library_mobiledevice);
 	SafeMDGPA2(AMDeviceNotificationUnsubscribe, m_library_mobiledevice);
 	//SafeMDGPA2(AMDeviceNotificationGetThreadHandle, m_library_mobiledevice);
-	SafeMDGPA2(AMDSecureShutdownNotificationProxy, m_library_mobiledevice);
 	SafeMDGPA2(AMDeviceConnect, m_library_mobiledevice);
 	SafeMDGPA2(AMDeviceIsPaired, m_library_mobiledevice);
 	SafeMDGPA2(AMDeviceValidatePairing, m_library_mobiledevice);
 	SafeMDGPA2(AMDevicePair, m_library_mobiledevice);
 	SafeMDGPA2(AMDeviceStartSession, m_library_mobiledevice);
 	SafeMDGPA2(AMDeviceStartService, m_library_mobiledevice);
-	SafeMDGPA2(AMDeviceSecureStartService, m_library_mobiledevice);
-	SafeMDGPA2(AMDServiceConnectionInvalidate, m_library_mobiledevice);
 	SafeMDGPA2(AMDeviceStopSession, m_library_mobiledevice);
 	SafeMDGPA2(AMDeviceDisconnect, m_library_mobiledevice);
 	SafeMDGPA2(AMDeviceRetain, m_library_mobiledevice);
@@ -728,12 +617,6 @@ void mobile_device_api::__initialise()
 	SafeMDGPA2(AFCKeyValueClose, m_library_mobiledevice);
 	SafeMDGPA2(AFCRemovePath, m_library_mobiledevice);
 	SafeMDGPA2(AFCRenamePath, m_library_mobiledevice);
-	SafeMDGPA2(AMDSecurePostNotification, m_library_mobiledevice);
-	SafeMDGPA2(AMSInitialize, m_library_mobiledevice);
-	SafeMDGPA2(AMSCleanup, m_library_mobiledevice);
-	SafeMDGPA2(AMDSecureListenForNotifications, m_library_mobiledevice);
-	SafeMDGPA2(AMDListenForNotifications, m_library_mobiledevice);
-	SafeMDGPA2(AMDSecureObserveNotification, m_library_mobiledevice);
 	SafeMDGPA2(AFCFileRefLock, m_library_mobiledevice);
 	SafeMDGPA2(AFCFileRefUnlock, m_library_mobiledevice);
 	SafeMDGPA2(AMDeviceCopyValue, m_library_mobiledevice);
@@ -742,20 +625,30 @@ void mobile_device_api::__initialise()
 	SafeMDGPA2(AMDSetLogLevel, m_library_mobiledevice);
 #endif
 
-	SafeMDGPA2(ucol_getSortKey_4_0, m_library_icuin);
-	SafeMDGPA2(ucol_close_4_0, m_library_icuin);
-	SafeMDGPA2(ucol_open_4_0, m_library_icuin);
-	SafeMDGPA2(ucol_setAttribute_4_0, m_library_icuin);
-	SafeMDGPA2(ucol_getBound_4_0, m_library_icuin);
-	SafeMDGPA2(utrans_openU_4_0, m_library_icuin);
-	SafeMDGPA2(utrans_close_4_0, m_library_icuin);
-	SafeMDGPA2(utrans_transUChars_4_0, m_library_icuin);
+	// The AFC reader does not use sync notifications or legacy ICU collation.
+	// Keep every writer prerequisite mandatory before attaching a writable device.
+	MDGPA2(AMDSecureShutdownNotificationProxy, m_library_mobiledevice);
+	MDGPA2(AMDeviceSecureStartService, m_library_mobiledevice);
+	MDGPA2(AMDSecurePostNotification, m_library_mobiledevice);
+	MDGPA2(AMSInitialize, m_library_mobiledevice);
+	MDGPA2(AMSCleanup, m_library_mobiledevice);
+	if (m_library_icuin)
+	{
+		MDGPA2(ucol_getSortKey_4_0, m_library_icuin);
+		MDGPA2(ucol_close_4_0, m_library_icuin);
+		MDGPA2(ucol_open_4_0, m_library_icuin);
+		MDGPA2(ucol_setAttribute_4_0, m_library_icuin);
+		MDGPA2(ucol_getBound_4_0, m_library_icuin);
+		MDGPA2(utrans_openU_4_0, m_library_icuin);
+		MDGPA2(utrans_close_4_0, m_library_icuin);
+		MDGPA2(utrans_transUChars_4_0, m_library_icuin);
+	}
 
 #if _DEBUG
 	m_functions.AMDSetLogLevel(10);
 #endif
 
-	if (MDERR_OK == m_functions.AMSInitialize())
+	if (m_functions.AMSInitialize && m_functions.AMSCleanup && MDERR_OK == m_functions.AMSInitialize())
 		m_ams_initialised = true;
 
 	m_initialised = true;
@@ -988,56 +881,46 @@ void mobile_device_api::on_mobile_device_connected (am_device * dev)
 				throw pfc::exception("Error querying lockdown values.");
 			}
 
-			if (!lockdownValues.is_valid() || !lockdownValues->m_dictionary.get_child(L"UniqueDeviceID", serial))
+			if (!lockdownValues.is_valid() || !lockdownValues->m_dictionary.get_child(L"UniqueDeviceID", serial) || serial.is_empty())
 			{
 				device->disconnect_lockdown();
 				throw pfc::exception("Error querying UDID.");
 			}
-#if 0
-		cfobject::object_t::ptr_t International_Locale, International_SortSections, International_SectionHeaders;
-		bool b_continue = device->lockdown_copy_value("com.apple.international", "Locale", International_Locale) 
-			&& device->lockdown_copy_value("com.apple.international", "SortSections", International_SortSections) 
-			&& International_SortSections->m_dictionary.get_child(L"SectionHeaders", International_SectionHeaders);
 
-		if (b_continue)
-		{
-			UErrorCode status = 0;
-			device->m_icu_context.m_coll = lockedAPI->ucol_open_4_0(pfc::stringcvt::string_utf8_from_wide(International_Locale->m_string.get_ptr()),&status);
+			device_instance_info_t devinst;
+			const bool b_device_found = get_mobile_device_instance_by_serial(serial, devinst);
 
-			if (U_SUCCESS(status))
+			ipod_device_ptr_t temp = new ipod_device_t;
+			using ipod::touch_4g::usb_identity;
+			auto usb = usb_identity::unavailable;
+			if (b_device_found)
 			{
-				lockedAPI->ucol_setAttribute_4_0(device->m_icu_context.m_coll, 7, 17, &status);
-				t_size section_count = International_SectionHeaders->m_array.get_count();
-				device->m_icu_context.m_SortSections.set_count(section_count);
-				t_size rollingCount = 0;
-				for (t_size i = 0; i<section_count; i++)
-				{
-					cfobject::object_t::ptr_t Headers, FirstCharacterAfterLanguage;
-					if (International_SectionHeaders->m_array[i].is_valid() 
-						&& International_SectionHeaders->m_array[i]->m_dictionary.get_child(L"Headers", Headers) 
-						&& International_SectionHeaders->m_array[i]->m_dictionary.get_child(L"FirstCharacterAfterLanguage", FirstCharacterAfterLanguage))
-					{
-						lockedAPI.icu_get_sort_key_bound(device->m_icu_context.m_coll, FirstCharacterAfterLanguage->m_string.get_ptr(), -1, true, device->m_icu_context.m_SortSections[i].m_FirstCharacterAfterLanguageSortKey);
-						t_size HeaderCount = Headers->m_array.get_count();
-						device->m_icu_context.m_SortSections[i].m_HeaderSortKeys.set_size(HeaderCount);
-						for (t_size j = 0; j<HeaderCount; j++)
-						{
-							lockedAPI.icu_get_sort_key_bound(device->m_icu_context.m_coll, Headers->m_array[j]->m_string.get_ptr(), -1, true, device->m_icu_context.m_SortSections[i].m_HeaderSortKeys[j]);
-						}
-						device->m_icu_context.m_SortSections[i].m_HeaderBase = rollingCount;
-						rollingCount += HeaderCount;
-					}
-				}
-				device->m_icu_context.m_HeaderCount = rollingCount;
+				temp->device_instance_path = devinst.m_path;
+				temp->instance = devinst.m_handle;
+				bool dummy = false;
+				g_check_devid_is_ipod(devinst.m_path, temp->model, dummy);
+				usb = temp->model == ipod_touch_4g ? usb_identity::touch_4g : usb_identity::other;
 			}
-			pfc::array_t<t_uint8> buffer;
-			device->sync_get_iPhoneSortKey(L"1 ty", buffer);
-			console::formatter() << pfc::format_hexdump(buffer.get_ptr(), buffer.get_size());
-			console::formatter() << device->sync_get_iPhoneSortSection(buffer.get_ptr() ,buffer.get_size());
-			//icu_get_sort_key_bound(coll, &last_char, 1, true, last_char_key);
-			//m_functions.ucol_close_4_0(coll); 
-		}
-#endif
+			else
+			{
+				temp->device_instance_path = L"<unknown device instance path>";
+				console::formatter() << "iPod manager: Warning: Could not locate a USB device for the connected Apple Mobile Device.";
+			}
+			pfc::string8 product, version;
+			lockdownValues->m_dictionary.get_child(L"ProductType", product);
+			lockdownValues->m_dictionary.get_child(L"ProductVersion", version);
+			const auto access = ipod::touch_4g::classify(product.get_ptr(), version.get_ptr(), usb);
+			device->m_touch_4g = access.detected;
+			device->m_touch_4g_read_only = access.read_only;
+			if (access.detected && temp->model == ipod_unrecognised)
+				temp->model = ipod_touch_4g;
+
+			if (!access.read_only && (!m_ams_initialised || !lockedAPI->can_sync()))
+			{
+				device->disconnect_lockdown();
+				throw pfc::exception("This device requires the full legacy Apple sync libraries, including icuin40.dll.");
+			}
+
 			device->mobile_serial = serial;
 
 			mach_error_t amret = MDERR_OK;
@@ -1045,7 +928,7 @@ void mobile_device_api::on_mobile_device_connected (am_device * dev)
 
 			// Start AFC service
 			amret = lockedAPI->AMDeviceStartService(dev, lockedAPI->__CFStringMakeConstantString(AMSVC_AFC), &device->m_afc_service);
-			if (amret != MDERR_OK)
+			if (amret != MDERR_OK || device->m_afc_service == INVALID_SOCKET)
 				console::formatter() << "iPod manager: Apple Mobile Device: error: AMDeviceStartService (AFC) returned " << pfc::format_hex(amret, 8);
 			else
 			{
@@ -1053,88 +936,33 @@ void mobile_device_api::on_mobile_device_connected (am_device * dev)
 				afcret = lockedAPI->AFCConnectionOpen(device->m_afc_service, 0, &device->m_pafc);
 				if (afcret != MDERR_OK)
 					console::formatter() << "iPod manager: Apple Mobile Device: error: AFCConnectionOpen returned " << pfc::format_hex(afcret, 8);
-
-#if 0
-				if (lockedAPI->AFCConnectionSetIOTimeout != NULL)
-				{
-					//default is 60 secs, we increase to 120
-					lockedAPI->AFCConnectionSetIOTimeout(device->m_pafc, 120, 0);
-				}
-#endif
 			}
 
-			if (amret !=MDERR_OK || afcret != MDERR_OK) 
+			if (amret != MDERR_OK || afcret != MDERR_OK || !device->m_pafc)
 			{
-				//g_drive_manager.remove_pending_mobile_device(dev->serial);
-				g_drive_manager.set_pending_mobile_device_connection(false);
 				device->disconnect_lockdown();
+				throw pfc::exception("Apple detected the device but could not open its media files. Unlock it, "
+					"check that iTunes can access it, then reconnect it by USB.");
 			}
-			else
-			{
 
-#if 1
-				amret = lockedAPI->AMDeviceSecureStartService(dev, lockedAPI->__CFStringMakeConstantString("com.apple.mobile.notification_proxy"), NULL, &device->m_send_notification_proxy);
-				if (amret != MDERR_OK)
-					console::formatter() << "iPod manager: Apple Mobile Device: error: AMDeviceSecureStartService (Send Proxy) returned " << pfc::format_hex(amret, 8);
-				if (device->m_send_notification_proxy == nullptr)
-					console::formatter() << "iPod manager: Apple Mobile Device: error: Send Proxy Create: Invalid connection";
-#endif
+			if (!access.read_only)
+			{
+				amret = lockedAPI->AMDeviceSecureStartService(dev, lockedAPI->__CFStringMakeConstantString(AMSVC_NOTIFICATION_PROXY), NULL, &device->m_send_notification_proxy);
+				if (amret != MDERR_OK || !device->m_send_notification_proxy)
+					console::formatter() << "iPod manager: Failed to open notification proxy: " << pfc::format_hex(amret, 8);
 
 				SOCKET syslog_relay = INVALID_SOCKET;
-				amret = lockedAPI->AMDeviceStartService(dev, lockedAPI->__CFStringMakeConstantString("com.apple.syslog_relay"), &syslog_relay);
-				if (amret != MDERR_OK)
-					console::formatter() << "iPod manager: Apple Mobile Device: error: AMDeviceStartService (syslog relay) returned " << pfc::format_hex(amret, 8);
-				else if (syslog_relay == INVALID_SOCKET)
-					console::formatter() << "iPod manager: Apple Mobile Device: error: syslog relay: Invalid socket";
+				amret = lockedAPI->AMDeviceStartService(dev, lockedAPI->__CFStringMakeConstantString(AMSVC_SYSLOG_RELAY), &syslog_relay);
+				if (amret != MDERR_OK || syslog_relay == INVALID_SOCKET)
+					console::formatter() << "iPod manager: Failed to open syslog relay: " << pfc::format_hex(amret, 8);
 				else
 					device->m_syslog_relay.initialise(syslog_relay);
 
-#if 0
-				amret = lockedAPI->AMDeviceSecureStartService(dev, lockedAPI->__CFStringMakeConstantString("com.apple.mobile.notification_proxy"), NULL, &device->m_notification_proxy);
-				if (amret != MDERR_OK)
-					console::formatter() << "iPod manager: Apple Mobile Device: error: AMDeviceStartService (Recv Proxy) returned " << pfc::format_hex(amret, 8);
-				if (device->m_notification_proxy == nullptr)
-					console::formatter() << "iPod manager: Apple Mobile Device: error: Recv Proxy Create: Invalid connection";
-
-				if (device->m_notification_proxy)
-				{
-					amret = lockedAPI->AMDSecureObserveNotification(device->m_notification_proxy, lockedAPI->__CFStringMakeConstantString("com.apple.itunes-client.syncCancelRequest"));
-					amret = lockedAPI->AMDSecureObserveNotification(device->m_notification_proxy, lockedAPI->__CFStringMakeConstantString("com.apple.itunes-client.syncSuspendRequest"));
-					amret = lockedAPI->AMDSecureObserveNotification(device->m_notification_proxy, lockedAPI->__CFStringMakeConstantString("com.apple.itunes-client.syncResumeRequest"));
-					amret = lockedAPI->AMDSecureListenForNotifications(device->m_notification_proxy, mobile_device_api::g_NotificationCallback, (unsigned)dev);
-				}
-
-#endif
-
-				CFTypeRef ref = NULL;
 				ref = lockedAPI->AMDeviceCopyValue(dev, lockedAPI->__CFStringMakeConstantString("com.apple.mobile.iTunes"), NULL);
-				g_get_CFType_object(lockedAPI, ref, device->m_device_info);
 				if (ref)
 				{
-#if 0
-					try 
-					{
-						pfc::string8 msg;
-						g_print_CFTypeRef(api, ref, msg);
-
-						msg <<"\r\n--------\r\n";
-
-						CFTypeRef ref2 = api ->AMDeviceCopyValue(dev, NULL, NULL);
-						if (ref2)
-						{
-							g_print_CFTypeRef(api, ref2, msg);
-							api->CFRelease(ref2);
-						}
-						popup_message::g_show(msg, "Test Results");
-					}
-					catch (const pfc::exception & ex)
-					{
-						popup_message::g_show(ex.what(), "Test Error");
-					}
-#endif
-
+					g_get_CFType_object(lockedAPI, ref, device->m_device_info);
 					lockedAPI->CFRelease(ref);
-					ref = NULL;
 				}
 
 				ref = lockedAPI->AMDeviceCopyValue(dev, lockedAPI->__CFStringMakeConstantString("com.apple.mobile.iTunes.SQLMusicLibraryPostProcessCommands"), NULL);
@@ -1142,85 +970,39 @@ void mobile_device_api::on_mobile_device_connected (am_device * dev)
 				{
 					g_get_CFType_object(lockedAPI, ref, device->m_SQLMusicLibraryPostProcessCommands);
 					lockedAPI->CFRelease(ref);
-					ref = NULL;
 				}
-
-				device->disconnect_lockdown();
-
-				device_instance_info_t devinst;
-				const bool b_device_found = get_mobile_device_instance_by_serial(serial, devinst);
-
-				{
-					ipod_device_ptr_t temp = new ipod_device_t;
-					using ipod::touch_4g::usb_identity;
-					auto usb = usb_identity::unavailable;
-					if (b_device_found)
-					{
-						temp->device_instance_path = devinst.m_path;
-						temp->instance = devinst.m_handle;
-						bool dummy = false;
-						g_check_devid_is_ipod(devinst.m_path, temp->model, dummy);
-						usb = temp->model == ipod_touch_4g ? usb_identity::touch_4g : usb_identity::other;
-					}
-					else
-					{
-						temp->device_instance_path = L"<unknown device instance path>";
-						console::formatter() << "iPod manager: Warning: Could not locate a USB device for the connected Apple Mobile Device.";
-					}
-					pfc::string8 product, version;
-					lockdownValues->m_dictionary.get_child(L"ProductType", product);
-					lockdownValues->m_dictionary.get_child(L"ProductVersion", version);
-					const auto access = ipod::touch_4g::classify(product.get_ptr(), version.get_ptr(), usb);
-					device->m_touch_4g = access.detected;
-					device->m_touch_4g_read_only = access.read_only;
-					if (access.detected && temp->model == ipod_unrecognised)
-						temp->model = ipod_touch_4g;
-
-					temp->mobile = true;
-					temp->mobile_serial = serial;
-
-					temp->mobile_device = device;
-					if (device->m_device_info.is_valid())
-					{
-						temp->m_device_properties.m_Initialised = true;
-						g_get_checkpoint_device_info(device->m_device_info, temp->m_device_properties);
-					}
-					if (device->m_SQLMusicLibraryPostProcessCommands.is_valid())
-					{
-						g_get_sql_commands(device->m_SQLMusicLibraryPostProcessCommands, temp->m_device_properties.m_SQLMusicLibraryPostProcessCommands, temp->m_device_properties.m_SQLMusicLibraryUserVersion);
-						console::formatter() << "iPod manager: " << temp->m_device_properties.m_SQLMusicLibraryPostProcessCommands.get_count() << " post process SQL commands, version " << temp->m_device_properties.m_SQLMusicLibraryUserVersion;
-					}
-					// Publish only after access checks are final, before add_drive uses AFC.
-					{
-						insync(m_devices_sync);
-						m_devices.add_item(device);
-					}
-					console::formatter() << "iPod manager: Connected to Apple Mobile Device.";
-					g_drive_manager.add_drive(temp, abort_callback_dummy());
-					//g_drive_manager.remove_pending_mobile_device(dev->serial);
-					g_drive_manager.set_pending_mobile_device_connection(false);
-
-					//test
-					//amret = api->AMDeviceStopSession(dev);
-					//amret = api->AMDeviceDisconnect(dev);
-				}
-				//else 
-				//{
-				//	throw pfc::exception(pfc::string8() << "Could not locate matching USB device for Apple Mobile Device. Please reinstall Apple Mobile Device Support.");
-				//}
 			}
+			device->disconnect_lockdown();
+
+			temp->mobile = true;
+			temp->mobile_serial = serial;
+
+			temp->mobile_device = device;
+			if (device->m_device_info.is_valid())
+			{
+				temp->m_device_properties.m_Initialised = true;
+				g_get_checkpoint_device_info(device->m_device_info, temp->m_device_properties);
+			}
+			if (device->m_SQLMusicLibraryPostProcessCommands.is_valid())
+			{
+				g_get_sql_commands(device->m_SQLMusicLibraryPostProcessCommands, temp->m_device_properties.m_SQLMusicLibraryPostProcessCommands, temp->m_device_properties.m_SQLMusicLibraryUserVersion);
+				console::formatter() << "iPod manager: " << temp->m_device_properties.m_SQLMusicLibraryPostProcessCommands.get_count() << " post process SQL commands, version " << temp->m_device_properties.m_SQLMusicLibraryUserVersion;
+			}
+			// Publish only after access checks are final, before add_drive uses AFC.
+			{
+				insync(m_devices_sync);
+				m_devices.add_item(device);
+			}
+			console::formatter() << "iPod manager: Connected to Apple Mobile Device.";
+			g_drive_manager.add_drive(temp, abort_callback_dummy());
+			g_drive_manager.set_pending_mobile_device_connection(false);
 		}
 		catch(pfc::exception const & ex) 
 		{
-			//g_drive_manager.remove_pending_mobile_device(dev->serial);
 			g_drive_manager.set_pending_mobile_device_connection(false);
 			fbh::show_info_box_threadsafe("Error - iPod manager", ex.what(), OIC_ERROR);
 		}
 	}
-#if 0
-	else console::formatter() << "iPod manager: Apple Mobile Device: error: AMDeviceConnect returned " << amret;
-}
-#endif
 }
 
 t_uint32 AFCInternalError::ToExternalError(t_uint32 internal_error) {return internal_error & 0x1FFF;}

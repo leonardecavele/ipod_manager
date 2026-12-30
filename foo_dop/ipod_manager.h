@@ -1,6 +1,8 @@
 #ifndef _SCANNER_DOP_H_
 #define _SCANNER_DOP_H_
 
+#include <atomic>
+
 #include "helpers.h"
 #include "mobile_device_v2.h"
 #include "reader.h"
@@ -855,7 +857,7 @@ private:
 	//DWORD m_ipod_mask;
 	pfc::list_t<ipod_device_ptr_t> m_drives;
 	//pfc::list_t<pfc::string8> m_pending_mobile_devices;
-	volatile bool m_pending_mobile_device_connection;
+	std::atomic<bool> m_pending_mobile_device_connection;
 	critical_section m_sync;
 };
 
