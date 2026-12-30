@@ -102,6 +102,10 @@
 #define IDC_ENCODER_MANAGER             1045
 #define IDC_VERIFY_ENCODER              1046
 #define IDC_MAX_BPS                     1050
+#define IDD_ITUNES_DESTINATION          209
+#define IDC_ITUNES_SUMMARY              1051
+#define IDC_ITUNES_DEVICE               1052
+#define IDC_ITUNES_PC                   1053
 #define IDC_STATIC                      -1
 
 // Next default values for new objects
@@ -111,7 +115,7 @@
 #define _APS_NO_MFC                     1
 #define _APS_NEXT_RESOURCE_VALUE        111
 #define _APS_NEXT_COMMAND_VALUE         40001
-#define _APS_NEXT_CONTROL_VALUE         1051
+#define _APS_NEXT_CONTROL_VALUE         1054
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif

@@ -2,11 +2,45 @@
 
 #include "actions_base.h"
 #include "itunes_automation.h"
+#include "resource.h"
 
 #include <set>
 
 namespace
 {
+	struct destination_prompt
+	{
+		std::wstring message;
+		bool has_device;
+
+		static INT_PTR CALLBACK procedure(HWND wnd, UINT msg, WPARAM wp, LPARAM lp)
+		{
+			if (msg == WM_INITDIALOG)
+			{
+				const auto& prompt = *reinterpret_cast<const destination_prompt*>(lp);
+				SetDlgItemTextW(wnd, IDC_ITUNES_SUMMARY, prompt.message.c_str());
+				EnableWindow(GetDlgItem(wnd, IDC_ITUNES_DEVICE), prompt.has_device);
+				return TRUE;
+			}
+			const auto button = LOWORD(wp);
+			if (msg == WM_COMMAND && (button == IDCANCEL || button == IDC_ITUNES_DEVICE || button == IDC_ITUNES_PC))
+			{
+				EndDialog(wnd, button);
+				return TRUE;
+			}
+			return FALSE;
+		}
+
+		INT_PTR show(HWND owner) const
+		{
+			const auto result = DialogBoxParamW(mmh::get_current_instance(), MAKEINTRESOURCEW(IDD_ITUNES_DESTINATION),
+				owner, procedure, reinterpret_cast<LPARAM>(this));
+			if (result == -1)
+				throw std::runtime_error("Could not display the iTunes destination dialog.");
+			return result;
+		}
+	};
+
 	struct path_less
 	{
 		bool operator()(const std::wstring& left, const std::wstring& right) const
@@ -86,24 +120,23 @@ namespace
 				}
 
 				m_process.checkpoint();
-				std::wstring prompt = std::to_wstring(files.size()) + L" file(s) in a new iTunes playlist.\n\n";
+				destination_prompt prompt{L"Create a new iTunes playlist with " + std::to_wstring(total)
+					+ (total == 1 ? L" track.\n\n" : L" tracks.\n\n"), candidate.has_value()};
 				if (candidate)
 				{
-					prompt += L"Yes: add to \"" + candidate->name + L"\" (iOS " + candidate->version
-						+ L") via iTunes. Only choose this if it is your iPod touch and music is managed manually.\n\n"
-						  L"No: create the playlist on this PC for later sync.\n\nCancel: make no changes.";
+					prompt.message += L"Use the iPod only if you manage its music manually. Otherwise, add the playlist to this PC and sync it in iTunes.\n\n"
+						L"Device: " + candidate->name + L" (iOS " + candidate->version + L")";
 				}
 				else
 				{
-					prompt += L"No single compatible USB target was identified. Create the playlist on this PC? "
-						L"You can sync it from iTunes afterwards.";
+					prompt.message += L"No single compatible iPod was identified. Connect just your iPod touch by USB "
+						L"and retry, or add the playlist to this PC and sync it later in iTunes.";
 				}
-				const auto choice = MessageBoxW(m_process.get_wnd(), prompt.c_str(), L"iPod touch - Choose destination",
-					MB_ICONQUESTION | (candidate ? MB_YESNOCANCEL | MB_DEFBUTTON3 : MB_OKCANCEL | MB_DEFBUTTON2));
-				if (choice != IDYES && choice != IDNO && choice != IDOK)
+				const auto choice = prompt.show(m_process.get_wnd());
+				const bool direct = candidate && choice == IDC_ITUNES_DEVICE;
+				if (!direct && choice != IDC_ITUNES_PC)
 					return;
 
-				const bool direct = candidate && choice == IDYES;
 				SYSTEMTIME now;
 				GetLocalTime(&now);
 				wchar_t label[64];
@@ -116,7 +149,7 @@ namespace
 				started = true;
 				progress_adapter progress{m_process};
 				add_tracks(playlist, files, progress, accepted);
-				m_report << "iTunes confirmed " << accepted << " track(s) in "
+				m_report << "iTunes confirmed " << accepted << (accepted == 1 ? " track in " : " tracks in ")
 					<< pfc::stringcvt::string_utf8_from_wide(label) << ".\r\n\r\n"
 					<< (direct ? "Wait for iTunes to finish, then check Music on the iPod before ejecting."
 						: "The playlist is on this PC. Select it in the iPod's Music settings in iTunes and review the sync. "
@@ -136,7 +169,8 @@ namespace
 			if (device_requested && !started)
 				m_report << "\r\n\r\nCheck that music is managed manually or select the PC playlist instead.";
 			if (started)
-				m_report << "\r\n\r\n" << accepted << " track(s) confirmed. Check iTunes before retrying. "
+				m_report << "\r\n\r\n" << accepted << (accepted == 1 ? " track confirmed. " : " tracks confirmed. ")
+					<< "Check iTunes before retrying. "
 					"An in-progress copy may still finish. For an automatically synced iPod, choose the PC playlist.";
 		}
 
