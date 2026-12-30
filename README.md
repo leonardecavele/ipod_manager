@@ -31,7 +31,7 @@ The legacy database writer, cache updates and direct file mutations are blocked 
 ## Build and test
 
 - Clone with `git clone --recurse-submodules <repository-url>` or run `git submodule update --init --recursive` after cloning.
-- Install Visual Studio 2019 or 2022 with the v142 C++ x86 toolset, Windows 10 SDK and [vcpkg](https://github.com/microsoft/vcpkg).
+- Install Visual Studio 2022 with the v143 C++ x86 toolset, C++ ATL for x86/x64, Windows 10 or 11 SDK and [vcpkg](https://github.com/microsoft/vcpkg).
 - From a Visual Studio Developer PowerShell in the repository root, run the following commands. The vcpkg integration command sets up MSBuild integration for your user account.
 
 ```powershell
@@ -40,9 +40,9 @@ vcpkg integrate install
 .\tools\build.ps1
 ```
 
-The script compiles the portable tests, builds `vc16/ipod_manager.sln` in Release/Win32 and packages `build/foo_dop.fb2k-component`. Install it in a separate portable foobar2000 x86 profile for testing. It uses the original component identity. Avoid installing both versions together.
+For a Visual Studio 2019 installation with matching ATL, pass `-Toolset v142` to the build script. The script compiles the portable tests, builds `vc16/ipod_manager.sln` in Release/Win32 and packages `build/foo_dop.fb2k-component`. Install it in a separate portable foobar2000 x86 profile for testing. It uses the original component identity. Avoid installing both versions together.
 
-The GitHub Actions workflow runs tests and a Windows build. Only private repositories retain a test package for seven days after a non-PR build. There is no release or publishing step.
+The GitHub Actions workflow runs tests and a Windows build. Private repositories retain a test package for seven days after a non-PR build. On public repositories, only a push to `main` whose tip commit message includes `[test-dll]` uploads the component DLL and notices for one day. The public artifact excludes third-party DLLs. No GitHub release is created.
 
 Run the portable tests without the Windows SDK on Linux or macOS with a C++17 compiler.
 

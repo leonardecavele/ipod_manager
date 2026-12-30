@@ -1,6 +1,10 @@
-# Run in a Visual Studio Developer PowerShell with the v142 x86 tools.
+# Run in a Visual Studio Developer PowerShell with the matching x86 tools and ATL.
 [CmdletBinding()]
-param([switch]$TestsOnly)
+param(
+    [switch]$TestsOnly,
+    [ValidateSet('v142', 'v143')]
+    [string]$Toolset = 'v143'
+)
 
 $ErrorActionPreference = 'Stop'
 Push-Location (Join-Path $PSScriptRoot '..')
@@ -20,7 +24,7 @@ try {
     if (!(Test-Path 'foobar2000/SDK/foobar2000.h')) {
         throw 'Missing SDK. Run git submodule update --init --recursive first.'
     }
-    & msbuild.exe vc16/ipod_manager.sln /m /p:Configuration=Release /p:Platform=Win32 /v:minimal
+    & msbuild.exe vc16/ipod_manager.sln /m /p:Configuration=Release /p:Platform=Win32 "/p:PlatformToolset=$Toolset" /v:minimal
     if ($LASTEXITCODE) { throw 'Win32 release build failed.' }
 
     # Package only the two runtime DLLs, never the build tree or debug symbols.
