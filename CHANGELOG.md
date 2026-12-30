@@ -1,6 +1,14 @@
 # iPod manager for foobar2000 changelog
 
-## Development version
+## 0.7.3-touch.1 (experimental fork)
+
+- Identify A1367 by USB or Apple product type and show its direct access mode.
+- Load exposed audio and tags on iOS 5/6 without reading or rewriting the legacy database.
+- Guard native writes, cache operations, device selection and interrupted media scans.
+- Add a separate, additive transfer command through desktop iTunes for manually managed devices or a PC playlist.
+- Add portable C++17 tests, a hardware test plan and a Win32 build workflow.
+
+## Upstream development version
 
 * Compiled with Visual Studio 2019 16.9
 * Updated to foobar2000 SDK 2021-02-23

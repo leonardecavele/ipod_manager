@@ -1,0 +1,41 @@
+name: Windows component
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Install Win32 headers
+        shell: pwsh
+        run: |
+          vcpkg install ms-gsl:x86-windows wil:x86-windows
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          vcpkg integrate install
+      - name: Test and build the component
+        shell: cmd
+        run: |
+          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.ComponentGroup.VC.Tools.142.x86.x64 -property installationPath`) do set "VSROOT=%%i"
+          if not defined VSROOT exit /b 1
+          call "%VSROOT%\Common7\Tools\VsDevCmd.bat" -arch=x86 -host_arch=x64 -vcvars_ver=14.2 || exit /b 1
+          pwsh -NoLogo -NoProfile -File tools\build.ps1
+      - name: Keep a private test package
+        if: github.event.repository.private && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: foo_dop-Win32
+          path: build/foo_dop.fb2k-component
+          if-no-files-found: error
+          retention-days: 7
