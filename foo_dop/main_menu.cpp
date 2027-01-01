@@ -706,7 +706,7 @@ class syslog_viewer_t : public ui_helpers::container_window_autorelease_t
 {
 	class_data & get_class_data() const 
 	{
-		__implement_get_class_data_ex(_T("syslog_viewer_t"), _T("System Log Viewer - iPod manager"), false, 0, WS_POPUP | WS_CLIPSIBLINGS| WS_CLIPCHILDREN  | WS_CAPTION | WS_THICKFRAME | WS_SYSMENU, WS_EX_DLGMODALFRAME, 0);
+		__implement_get_class_data_ex(_T("syslog_viewer_t"), _T("System Log Viewer - foo_pod"), false, 0, WS_POPUP | WS_CLIPSIBLINGS| WS_CLIPCHILDREN  | WS_CAPTION | WS_THICKFRAME | WS_SYSMENU, WS_EX_DLGMODALFRAME, 0);
 	}
 	void on_size(t_size cx, t_size cy) 
 	{
@@ -965,7 +965,7 @@ public:
 					syslog_viewer_t::g_run(drives.m_ipods[0]);
 					//pfc::string8 syslog;
 					//drives.m_ipods[0]->mobile_device->m_syslog_relay.get_syslog(syslog);
-					//popup_message::g_show(syslog, "Syslog - iPod manager");
+					//popup_message::g_show(syslog, "Syslog - foo_pod");
 				}
 				else
 				{

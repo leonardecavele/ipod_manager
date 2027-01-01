@@ -1445,10 +1445,10 @@ namespace bitmap_utils
 				t_int32 v=(src[i*width + j]>>16 & 0xff);
 				if ((height-ty-1)*width+tx < width*height)
 					convert_yuv_to_rgb(y1, u, v, dst[(height-ty-1)*width+tx]);
-				else console::formatter() << "iPod manager: y overflow";
+				else console::formatter() << "foo_pod: y overflow";
 				if ((height-ty-1)*width+tx+1 < width*height)
 					convert_yuv_to_rgb(y2, u, v, dst[(height-ty-1)*width+tx+1]);
-				else console::formatter() << "iPod manager: x overflow";
+				else console::formatter() << "foo_pod: x overflow";
 			}
 		}
 		

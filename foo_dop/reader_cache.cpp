@@ -121,7 +121,7 @@ namespace ipod
 			{
 				try { filesystem::g_remove(path, abort_callback_dummy()); }
 				catch (pfc::exception const &) {};
-				console::formatter() << "iPod manager: Error saving metadata_cache.fpl to iPod: " << ex.what();
+				console::formatter() << "foo_pod: Error saving metadata_cache.fpl to iPod: " << ex.what();
 				//throw;
 			}
 			p_status.checkpoint();

@@ -1331,7 +1331,7 @@ void ipod::tasks::database_writer_t::write_sqlitedb(ipod_device_ptr_ref_t p_ipod
 			for (i=0; i<count; i++)
 			{
 #ifdef _DEBUG
-				//console::formatter() << "iPod manager: Executing: " << p_ipod->m_device_properties.m_SQLMusicLibraryPostProcessCommands[i];
+				//console::formatter() << "foo_pod: Executing: " << p_ipod->m_device_properties.m_SQLMusicLibraryPostProcessCommands[i];
 #endif
 				try {
 					librarydb->exec(p_ipod->m_device_properties.m_SQLMusicLibraryPostProcessCommands[i]);
@@ -1339,9 +1339,9 @@ void ipod::tasks::database_writer_t::write_sqlitedb(ipod_device_ptr_ref_t p_ipod
 				catch (pfc::exception const & ex)
 				{
 #ifdef _DEBUG
-					console::formatter() << "iPod manager: Warning - SQL post process command failed: " << ex.what() << "; Command: " << p_ipod->m_device_properties.m_SQLMusicLibraryPostProcessCommands[i];
+					console::formatter() << "foo_pod: Warning - SQL post process command failed: " << ex.what() << "; Command: " << p_ipod->m_device_properties.m_SQLMusicLibraryPostProcessCommands[i];
 #else
-					console::formatter() << "iPod manager: Warning - SQL post process command failed: " << ex.what();
+					console::formatter() << "foo_pod: Warning - SQL post process command failed: " << ex.what();
 #endif
 				}
 			}
@@ -1370,7 +1370,7 @@ void ipod::tasks::database_writer_t::write_sqlitedb(ipod_device_ptr_ref_t p_ipod
 			//}
 			//catch (pfc::exception const & ex)
 			//{
-			//	console::formatter() << "iPod manager: SQL post process command failed: " << ex.what();
+			//	console::formatter() << "foo_pod: SQL post process command failed: " << ex.what();
 			//}
 
 		}
@@ -1432,7 +1432,7 @@ void ipod::tasks::database_writer_t::write_sqlitedb(ipod_device_ptr_ref_t p_ipod
 		{
 			throw pfc::exception(pfc::string8() << "" << ex.what());
 		}
-		console::formatter() << "iPod manager: Generate SQLite database completed in " << timer.query() << " s";
+		console::formatter() << "foo_pod: Generate SQLite database completed in " << timer.query() << " s";
 	}
 
 }

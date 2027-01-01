@@ -230,7 +230,7 @@ namespace settings
 	cfg_bool sync_playlists_imported (guids::sync_playlists_imported, false);
 	cfg_stringlist sync_playlists(guids::sync_playlists);
 	cfg_bool allow_sort_fields (guids::allow_sort_fields, false);
-	advconfig_branch_factory ipodbranch("iPod Manager", guids::advconfig_ipodbranch, advconfig_entry::guid_branch_tools, 0);
+	advconfig_branch_factory ipodbranch("foo_pod", guids::advconfig_ipodbranch, advconfig_entry::guid_branch_tools, 0);
 	advconfig_checkbox_factory check_video("Scan MP4s for video content", settings::guids::check_video, guids::advconfig_ipodbranch, 0, true); 
 	advconfig_integer_factory extra_filename_characters("Number of extra filename characters allowed (the iPod wll not play files with paths over a certain length)", settings::guids::extra_filename_characters, guids::advconfig_ipodbranch, 0, 4, 0, 0x1000); 
 	advconfig_integer_factory reserved_diskspace("Reserved disk space (thousandths of total capacity)", settings::guids::reserved_diskspace, guids::advconfig_ipodbranch, 0, 5, 0, 1000); 
@@ -395,7 +395,7 @@ public:
 	{
 		return CreateDialogParam(mmh::get_current_instance(), MAKEINTRESOURCE(IDD_HOST), parent, g_DialogProc, (LPARAM)this);
 	}
-	const char * get_name() {return "iPod Manager";}
+	const char * get_name() {return "foo_pod";}
 	static const GUID guid;
 
 	virtual GUID get_guid()

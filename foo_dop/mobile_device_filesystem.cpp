@@ -19,7 +19,7 @@ void _check_afc_ret (unsigned code, const char * function, const char * path)
 	case 0x12:
 		throw exception_io_device_full();
 	case 0xc:
-		fbh::show_info_box_threadsafe("Error - iPod manager", "Connection to device filesystem service lost.\r\nPlease visit http://yuo.be/r/afcto", OIC_ERROR);
+		fbh::show_info_box_threadsafe("Error - foo_pod", "Connection to device filesystem service lost.\r\nPlease visit http://yuo.be/r/afcto", OIC_ERROR);
 	default:
 		throw exception_io(pfc::string8() << "I/O Error: " << function << " returned: " << code << (path ? " Path was: " :  "") << ( path ? path : "" ) );
 	};

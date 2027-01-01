@@ -60,7 +60,7 @@ t_uint32 g_get_directory_child_count(const char * path, abort_callback & p_abort
 	}
 	catch (const exception_io & blah)
 	{
-		console::formatter() << "iPod manager: Error scanning directory \"" << path << "\" " << blah.what();
+		console::formatter() << "foo_pod: Error scanning directory \"" << path << "\" " << blah.what();
 	};
 	return callback.m_count;
 }

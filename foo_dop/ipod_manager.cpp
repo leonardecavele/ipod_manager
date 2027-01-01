@@ -385,7 +385,7 @@ void enum_mobile_devices(pfc::list_t<device_instance_info_t> & p_out)
 							temp.m_path = DevDisk.get_ptr();
 							p_out.add_item(temp);
 
-							console::formatter() << "iPod manager: USB AMD enumerator: Found " << Tu(DevDisk.get_ptr());
+							console::formatter() << "foo_pod: USB AMD enumerator: Found " << Tu(DevDisk.get_ptr());
 						}
 					}
 				}
@@ -395,7 +395,7 @@ void enum_mobile_devices(pfc::list_t<device_instance_info_t> & p_out)
 		SetupDiDestroyDeviceInfoList(di);
 	}
 	if (!p_out.get_count())
-		console::formatter() << "iPod manager: USB AMD enumerator: No devices found!";
+		console::formatter() << "foo_pod: USB AMD enumerator: No devices found!";
 }
 
 bool get_mobile_device_instance_by_serial(const char * serial, device_instance_info_t & p_out)
@@ -672,7 +672,7 @@ public:
 									} 
 									catch (const pfc::exception & ex) 
 									{
-										console::formatter() << "iPod manager: Failed to get iPod checkpoint data - " << ex.what() << ". Artwork functionality will be unavailable.";
+										console::formatter() << "foo_pod: Failed to get iPod checkpoint data - " << ex.what() << ". Artwork functionality will be unavailable.";
 										temp->m_device_properties.m_artwork_formats.remove_all();
 									};
 									//console::formatter() << "New iPod detected. Drive: " << drive << " Device Instance ID: " << pfc::stringcvt::string_utf8_from_wide(volumes[indexvol].disk_device_id);
@@ -795,7 +795,7 @@ class t_thread_impl : public t_thread
 {
 	virtual DWORD on_thread()
 	{
-		TRACK_CALL_TEXT("iPod manager device watcher thread");
+		TRACK_CALL_TEXT("foo_pod device watcher thread");
 		MSG msg;
 
 		g_dop_message_window.set_abort(m_abort);

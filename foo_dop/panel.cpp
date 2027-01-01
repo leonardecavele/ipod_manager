@@ -235,7 +235,7 @@ protected:
 				cache_valid=false;
 			}
 			catch (const pfc::exception & ex) {
-				console::formatter() << "iPod manager: Error reading metadata cache: " << ex.what();
+				console::formatter() << "foo_pod: Error reading metadata cache: " << ex.what();
 			}
 
 			metadb_handle_list handlestoread;
@@ -270,7 +270,7 @@ protected:
 					}
 					catch (const pfc::exception & ex)
 					{
-						console::formatter() << "iPod manager: Could not save metadata cache to iPod: " << ex.what();
+						console::formatter() << "foo_pod: Could not save metadata cache to iPod: " << ex.what();
 					}
 				}
 			}

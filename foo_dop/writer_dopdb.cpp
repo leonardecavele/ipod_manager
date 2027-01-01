@@ -100,6 +100,6 @@ void ipod_write_dopdb(const char * m_path, const ipod::tasks::load_database_t & 
 		catch (const pfc::exception &) {}
 		//throw pfc::exception
 		console::print
-			(pfc::string_formatter() << "iPod manager: Error writing dopdb file - " << ex.what());
+			(pfc::string_formatter() << "foo_pod: Error writing dopdb file - " << ex.what());
 	}
 }

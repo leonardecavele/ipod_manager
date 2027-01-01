@@ -11,7 +11,7 @@ DWORD syslog_relay::on_thread()
 		int ret = recv(m_socket, buffer.get_ptr(), 16383, NULL);
 		if (ret == 0 || ret == SOCKET_ERROR) 
 		{
-			//console::formatter() << "iPod manager: Apple Mobile Device: Error receiving data (
+			//console::formatter() << "foo_pod: Apple Mobile Device: Error receiving data (
 			return 0;
 		}
 		bool b_data_received = false;

@@ -109,13 +109,13 @@ public:
 		catch (const exception_io_not_found &) {}
 		catch (const exception_io_data & ex) 
 		{
-			console::formatter() << "iPod manager: Warning: Error reading metadata_cache.fpl from iPod: " << ex.what() << " Cache will be regenerated.";
+			console::formatter() << "foo_pod: Warning: Error reading metadata_cache.fpl from iPod: " << ex.what() << " Cache will be regenerated.";
 		}
 		catch (const pfc::exception & ex) 
 		{
 			m_ret=false;
 			m_error = ex.what();
-			console::formatter() << "iPod manager: Error reading metadata_cache.fpl from iPod: " << ex.what();
+			console::formatter() << "foo_pod: Error reading metadata_cache.fpl from iPod: " << ex.what();
 		}
 		m_signal.set_state(true);
 	}

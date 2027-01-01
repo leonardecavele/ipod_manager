@@ -187,7 +187,7 @@ namespace ipod::itunes
 				process.update_text(running ? "Connecting to iTunes" : "Starting iTunes");
 				return true;
 			}, [](const char* reason) {
-				console::formatter() << "iPod manager: Could not minimise iTunes. " << reason;
+				console::formatter() << "foo_pod: Could not minimise iTunes. " << reason;
 			});
 			if (!app)
 				return;

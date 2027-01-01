@@ -2,6 +2,10 @@
 
 Target hardware is iPod touch 4G, Apple product iPod4,1, USB 05AC:129E, iOS 6.1.6. Use a disposable foobar2000 x86 profile and test media you can replace. Record the Windows, iTunes, Apple driver and component versions. Do not publish serial numbers, UDIDs, addresses, personal paths or raw device logs.
 
+## Component identity
+
+- In a disposable profile, install over the previous fork and restart foobar2000. Verify that **Preferences > Components** lists **foo_pod** once, with filename `foo_dop.dll`. Check that **Preferences > Tools > foo_pod** retains the previous settings.
+
 ## Before connecting
 
 - Keep independent copies of existing music and playlists. Prevent automatic device sync in iTunes before plugging in. Do not switch a populated device to another library or accept a replacement prompt.
@@ -13,7 +17,7 @@ Target hardware is iPod touch 4G, Apple product iPod4,1, USB 05AC:129E, iOS 6.1.
 - Close iTunes. Connect only the A1367 with automatic sync disabled. **File > iPod > Properties** should show the USB model without starting iTunes. If iTunes is already open and exposes the device, expect its name and firmware.
 - Make two local playlists containing the same test MP3 and one different track each. Add a FLAC to one list. In **Synchronise**, uncheck **Media library** and select both playlists. Cancel the startup prompt. Confirm iTunes stays closed.
 - Repeat and choose **Enable and start**. Check iTunes minimises and device discovery finishes. Expect the usual preview with the iPod name, firmware, two new playlists, three files to add and one skipped entry. Verify Artist, Title and Action for visible rows and after scrolling. Choose **Stop**. Check that no playlist, deletion, eject or sync was requested.
-- Close iTunes after all background work completes and repeat. No startup prompt should appear. Clear the setting under **Preferences > Tools > iPod Manager > Mobile Devices** and verify the prompt returns on the next cold start. With iTunes already open, confirm the window state stays unchanged.
+- Close iTunes after all background work completes and repeat. No startup prompt should appear. Clear the setting under **Preferences > Tools > foo_pod > Mobile Devices** and verify the prompt returns on the next cold start. With iTunes already open, confirm the window state stays unchanged.
 - Repeat **Send playlists**, **Send to iPod** and **Sync with iPod** (if enabled) with one MP3. Verify that cancelling never continues into native sync. With a classic iPod alone, verify the original sync preview still opens and cancel it.
 
 ## USB import

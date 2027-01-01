@@ -208,7 +208,7 @@ namespace ipod
 										}
 										else
 										{
-											console::formatter() << "iPod manager: Failed to find persistent ID in iPod database: " << mobilecounts[i].persistentID;
+											console::formatter() << "foo_pod: Failed to find persistent ID in iPod database: " << mobilecounts[i].persistentID;
 #if PRESERVE_DSHMPC//_DEBUG //FIXME
 											preservedEntries.add_item(tracks->m_array[i]); //?
 #endif
@@ -230,7 +230,7 @@ namespace ipod
 						if (count != m_tracks.get_count())
 						{
 							if (count)
-								console::print("iPod manager: Warning: Play Count data invalid");
+								console::print("foo_pod: Warning: Play Count data invalid");
 						}
 						else
 						{
@@ -353,7 +353,7 @@ namespace ipod
 				}
 				catch (const pfc::exception & e)
 				{
-					console::formatter() << "iPod manager: Error reading play counts file: " << e.what();
+					console::formatter() << "foo_pod: Error reading play counts file: " << e.what();
 				}
 			}
 		}
@@ -411,7 +411,7 @@ namespace ipod
 			catch (const exception_io_not_found &) {}
 			catch (const pfc::exception & ex)
 			{
-				console::formatter() << "iPod manager: Warning: failed to remove iPod Play Counts file; Reason: " << ex.what();
+				console::formatter() << "foo_pod: Warning: failed to remove iPod Play Counts file; Reason: " << ex.what();
 			};
 		}
 

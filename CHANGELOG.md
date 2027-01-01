@@ -1,4 +1,8 @@
-# iPod manager for foobar2000 changelog
+# foo_pod for foobar2000 changelog
+
+## 0.7.3-touch.4 (experimental fork)
+
+- Use foo_pod in the component list, preferences, dialogs and console. Keep the existing DLL filename, service identifiers and saved settings.
 
 ## 0.7.3-touch.3 (experimental fork)
 

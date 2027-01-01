@@ -83,7 +83,7 @@ void ipod_load_library_v2_t::on_exit()
 		{
 			if (index == pfc_infinite || playlist_api->playlist_lock_is_present(index))
 			{
-				fbh::show_info_box_threadsafe(NULL, "iPod manager", "The destination playlist is unavailable or locked.");
+				fbh::show_info_box_threadsafe(NULL, "foo_pod", "The destination playlist is unavailable or locked.");
 				return;
 			}
 			// Append before removing the previous items so a failed insert
@@ -92,13 +92,13 @@ void ipod_load_library_v2_t::on_exit()
 			playlist_api->playlist_undo_backup(index);
 			if (!playlist_api->playlist_add_items(index, m_handles, bit_array_val(false)))
 			{
-				fbh::show_info_box_threadsafe(NULL, "iPod manager", "Could not add iPod touch tracks to the playlist.");
+				fbh::show_info_box_threadsafe(NULL, "foo_pod", "Could not add iPod touch tracks to the playlist.");
 				return;
 			}
 			if (old_count && !playlist_api->playlist_remove_items(index, pfc::bit_array_range(0, old_count)))
 			{
 				playlist_api->playlist_undo_restore(index);
-				fbh::show_info_box_threadsafe(NULL, "iPod manager", "Could not replace the destination playlist.");
+				fbh::show_info_box_threadsafe(NULL, "foo_pod", "Could not replace the destination playlist.");
 				return;
 			}
 		}

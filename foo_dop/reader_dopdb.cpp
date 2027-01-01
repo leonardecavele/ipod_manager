@@ -183,6 +183,6 @@ void ipod_read_dopdb(const char * m_path, const ipod::tasks::load_database_t & p
 	{
 		//throw pfc::exception
 		console::print
-			(pfc::string_formatter() << "iPod manager: Error reading dopdb - " << e.what());
+			(pfc::string_formatter() << "foo_pod: Error reading dopdb - " << e.what());
 	}
 }

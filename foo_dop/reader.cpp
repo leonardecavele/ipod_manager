@@ -83,7 +83,7 @@ namespace ipod
 					}
 					catch (const pfc::exception & e) 
 					{
-						console::formatter () << "iPod manager: Error removing " << current << ": " << e.what();
+						console::formatter () << "foo_pod: Error removing " << current << ": " << e.what();
 					}
 					current = database_folder;
 					index++;
@@ -407,7 +407,7 @@ namespace ipod
 							}
 							catch (const pfc::exception & e) 
 							{
-								console::formatter () << "iPod manager: Error reading " << current << ": " << e.what();
+								console::formatter () << "foo_pod: Error reading " << current << ": " << e.what();
 							}
 							current = database_folder;
 							index++;
@@ -452,7 +452,7 @@ namespace ipod
 						catch (const pfc::exception & e) 
 						{
 							m_onthego_playlists[i].items.set_size(0);
-							console::formatter () << "iPod manager: Error reading OTGPlaylistInfo #" << i << ": " << e.what();
+							console::formatter () << "foo_pod: Error reading OTGPlaylistInfo #" << i << ": " << e.what();
 						}
 					}
 				}
@@ -462,7 +462,7 @@ namespace ipod
 				}
 				catch (const pfc::exception & e) 
 				{
-					console::formatter () << "iPod manager: Error reading OTGPlaylistInfo file : " << e.what();
+					console::formatter () << "foo_pod: Error reading OTGPlaylistInfo file : " << e.what();
 				}
 			}
 			p_status.checkpoint();
@@ -750,7 +750,7 @@ namespace ipod
 			}
 			while ((m_playlists.bsearch_permutation_t(t_playlist::g_compare_pid_by_value, pid, permutation, index) || pid == m_library_playlist->id) && --counter);
 
-			if (counter == 0) {pid = NULL; console::formatter() << "iPod manager: Error - couldn't generate a new playlist pid.";}
+			if (counter == 0) {pid = NULL; console::formatter() << "foo_pod: Error - couldn't generate a new playlist pid.";}
 
 			return pid;
 		}
@@ -776,7 +776,7 @@ namespace ipod
 			}
 			while ((m_tracks.bsearch_permutation_t(g_compare_track_dbid_with_dbid, pid, permutation, index)) && --counter);
 
-			if (counter == 0) {pid = NULL; console::formatter() << "iPod manager: Error - couldn't generate a new track pid.";}
+			if (counter == 0) {pid = NULL; console::formatter() << "foo_pod: Error - couldn't generate a new track pid.";}
 
 			return pid;
 		}
@@ -947,7 +947,7 @@ namespace ipod
 					}
 					catch (pfc::exception const & ex) 
 					{
-						console::formatter() << "iPod manager: Failed to generate VoiceOver sound for system messages: " << ex.what();
+						console::formatter() << "foo_pod: Failed to generate VoiceOver sound for system messages: " << ex.what();
 					}
 				}
 			}
@@ -988,7 +988,7 @@ namespace ipod
 					}
 					catch (pfc::exception const & ex) 
 					{
-						console::formatter() << "iPod manager: Failed to generate VoiceOver sound for playlist: " << ex.what();
+						console::formatter() << "foo_pod: Failed to generate VoiceOver sound for playlist: " << ex.what();
 					}
 				}
 			}

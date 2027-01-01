@@ -1081,7 +1081,7 @@ bool g_check_mp4_type(service_ptr_t<file> p_file, abort_callback & p_abort)
 	}
 	catch (const pfc::exception & ex) 
 	{
-		console::formatter() << "iPod manager: Error parsing MP4 file: " << ex.what();
+		console::formatter() << "foo_pod: Error parsing MP4 file: " << ex.what();
 		return false;
 	}
 	return ret;

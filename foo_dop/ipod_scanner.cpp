@@ -87,7 +87,7 @@ namespace ipod::tasks
 			if (command == purpose::properties)
 				return true;
 			if (!g_mobile_devices_enabled)
-				throw pfc::exception("iPod touch 4G detected by USB. For file access, enable mobile device support in Preferences > Tools > iPod Manager > Mobile Devices and restart foobar2000. Synchronise works through desktop iTunes without this option.");
+				throw pfc::exception("iPod touch 4G detected by USB. For file access, enable mobile device support in Preferences > Tools > foo_pod > Mobile Devices and restart foobar2000. Synchronise works through desktop iTunes without this option.");
 			throw pfc::exception("iPod touch 4G detected by USB. Native file access is unavailable. Unlock the iPod and check the 32-bit Apple mobile drivers. Use Synchronise to transfer via iTunes.");
 		}
 		throw pfc::exception_bug_check();

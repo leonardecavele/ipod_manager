@@ -4,14 +4,14 @@
 dop::ipod_manager_control_t::version_data_t g_version = {0, 7, 3, 0};
 
 /** Declare some information about our component */
-DECLARE_COMPONENT_VERSION_COPY("iPod manager",
+DECLARE_COMPONENT_VERSION_COPY("foo_pod",
 pfc::string8()
 	<< g_version.m_major << "."
 	<< g_version.m_minor1 << "."
-	<< g_version.m_minor2 << "-touch.3"
+	<< g_version.m_minor2 << "-touch.4"
 	,
 "compiled: " __DATE__ "\n"
-"Independent iPod touch 4G fork (experimental)\n"
+"Independent fork of iPod manager for the iPod touch 4G (experimental)\n"
 "Original component written by musicmusic\n"
 "Copyright (C) 2006-2017\n\n"
 "zlib: Copyright (C) 1995-2010 Jean-loup Gailly and Mark Adler"

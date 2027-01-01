@@ -61,7 +61,7 @@ void load_database_t::load_device_playlists(ipod_device_ptr_ref_t p_ipod, abort_
 				device_playlist = read_plist_otg_playlist(file_path, p_abort);
 			} catch (pfc::exception& ex) {
 				console::formatter formatter;
-				formatter << "iPod manager: Failed to read on-the-go playlist " << path;
+				formatter << "foo_pod: Failed to read on-the-go playlist " << path;
 			}
 
 			if (device_playlist) {
@@ -132,7 +132,7 @@ void load_database_t::clean_up_device_playlists()
 		}
 		catch (const exception_io&) {
 			console::formatter formatter;
-			formatter << "iPod manager: Failed to delete file: " << path;
+			formatter << "foo_pod: Failed to delete file: " << path;
 		}
 	}
 }

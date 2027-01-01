@@ -83,7 +83,7 @@ namespace ipod
 						pfc::string8 name;
 						m_callbacks_v2[i]->get_task_name(name);
 #ifdef _DEBUG
-						console::formatter() << "iPod manager: " << name;
+						console::formatter() << "foo_pod: " << name;
 #endif
 						m_status->update_text(name);
 						m_callbacks_v2[i]->on_playback_data(dop::device_identifiers::ipod, m_device_name, playback_data_ptrs, m_callback_notifiers[i]);

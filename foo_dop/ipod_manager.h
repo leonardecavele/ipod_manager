@@ -422,7 +422,7 @@ private:
 inline void ensure_mobile_device_writable(const mobile_device_handle::ptr & device)
 {
 	if (device.is_valid() && device->m_touch_4g_read_only)
-		throw exception_io_write_protected("This iPod touch is read-only in iPod manager. "
+		throw exception_io_write_protected("This iPod touch is read-only in foo_pod. "
 			"To add music, select tracks and choose iPod > Send to iPod.");
 }
 
@@ -560,7 +560,7 @@ public:
 			}
 			catch (const pfc::exception & ex)
 			{
-				console::formatter() << "iPod manager: Apple Mobile Device: Warning: " << ex.what();
+				console::formatter() << "foo_pod: Apple Mobile Device: Warning: " << ex.what();
 			}
 		}
 	}
@@ -723,7 +723,7 @@ public:
 
 	void add_drive(ipod_device_ptr_cref_t p_ipod, abort_callback & p_abort)
 	{
-		console::formatter() << "iPod manager: Apple iPod/iPhone connected. Device Instance Path: " << Tu( p_ipod->device_instance_path.get_ptr() );
+		console::formatter() << "foo_pod: Apple iPod/iPhone connected. Device Instance Path: " << Tu( p_ipod->device_instance_path.get_ptr() );
 		insync(m_sync);
 		t_size index = m_drives.add_item(p_ipod);
 
@@ -755,7 +755,7 @@ public:
 		for (i=count; i>0; i--)
 			if (!m_drives[i-1]->mobile && (rem & 1<<(m_drives[i-1]->drive - 'A')))
 			{
-				console::formatter() << "iPod manager: Apple iPod/iPhone disconnected. Device Instance Path: " << Tu( m_drives[i-1]->device_instance_path.get_ptr() );
+				console::formatter() << "foo_pod: Apple iPod/iPhone disconnected. Device Instance Path: " << Tu( m_drives[i-1]->device_instance_path.get_ptr() );
 				t_size j, jcount=m_callbacks.get_count();
 				for (j=0; j<jcount; j++)
 					m_callbacks[j]->on_device_removal(m_drives[i-1]);
@@ -796,7 +796,7 @@ public:
 				if (m_drives[i-1]->mobile_device == ptr)
 				{
 					m_drives[i-1]->m_action_manager.abort_all();
-					console::formatter() << "iPod manager: Apple iPod/iPhone disconnected. Device Instance Path: " << Tu( m_drives[i-1]->device_instance_path.get_ptr() );
+					console::formatter() << "foo_pod: Apple iPod/iPhone disconnected. Device Instance Path: " << Tu( m_drives[i-1]->device_instance_path.get_ptr() );
 					t_size j, jcount=m_callbacks.get_count();
 					for (j=0; j<jcount; j++)
 						m_callbacks[j]->on_device_removal(m_drives[i-1]);

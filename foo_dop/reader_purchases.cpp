@@ -170,7 +170,7 @@ namespace ipod
 												m_tracks.add_item(track);
 												m_handles.add_item(handle);
 
-												//console::formatter() << "iPod manager: Importing: PID: " << track->pid << "; Title : " << track->title;
+												//console::formatter() << "foo_pod: Importing: PID: " << track->pid << "; Title : " << track->title;
 											}
 											//pfc::string8 dump;
 											//cfobject::g_export_object_to_xml(TrackProperties, dump);
@@ -188,7 +188,7 @@ namespace ipod
 			catch (exception_io_not_found const &) {}
 			catch (pfc::exception const & ex)
 			{
-				console::formatter() << "iPod manager: Warning whilst importing store downloads: " << ex.what();
+				console::formatter() << "foo_pod: Warning whilst importing store downloads: " << ex.what();
 			};
 		}
 		void load_database_t::read_storepurchases(ipod_device_ptr_ref_t p_ipod, abort_callback & p_abort)
@@ -221,7 +221,7 @@ namespace ipod
 						}
 						catch (pfc::exception & ex)
 						{
-							console::formatter() << "iPod manager: Error reading MP4 chapters: " << ex.what();
+							console::formatter() << "foo_pod: Error reading MP4 chapters: " << ex.what();
 						}
 						try
 						{
@@ -252,7 +252,7 @@ namespace ipod
 						}
 						catch (pfc::exception & ex)
 						{
-							console::formatter() << "iPod manager: Error reading MP4 chapters: " << ex.what();
+							console::formatter() << "foo_pod: Error reading MP4 chapters: " << ex.what();
 						}
 						//g_get_artwork_for_track(m_handles[i], artwork_data, m_mappings, true, m_process.get_abort());
 						//chapters

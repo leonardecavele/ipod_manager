@@ -1848,7 +1848,7 @@ void database_writer_t::write_itunesdb(ipod_device_ptr_ref_t p_ipod, ipod::tasks
 		}
 		if (sign_flags & ipod::candy_flag_version_2)
 		{
-			//console::formatter() << "iPod manager: Writing iPhone 2.x firmware signature";
+			//console::formatter() << "foo_pod: Writing iPhone 2.x firmware signature";
 			pfc::string8 struid;
 			pfc::array_t<t_uint8> uid, hash72;
 			uid.set_size (20);

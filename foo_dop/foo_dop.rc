@@ -239,11 +239,11 @@ END
 
 IDD_ITUNES_START DIALOGEX 0, 0, 294, 104
 STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
-CAPTION "iPod Manager"
+CAPTION "foo_pod"
 FONT 8, "Tahoma", 400, 0, 0x0
 BEGIN
     LTEXT           "Start iTunes automatically for music transfers?",IDC_STATIC,11,10,272,10
-    LTEXT           "iPod Manager will start iTunes minimised when needed. iTunes can sync connected devices as soon as it opens.\r\n\r\nBefore continuing, disable automatic sync in iTunes. For direct transfers, enable manual music management on your iPod.",IDC_STATIC,11,25,272,48
+    LTEXT           "foo_pod will start iTunes minimised when needed. iTunes can sync connected devices as soon as it opens.\r\n\r\nBefore continuing, disable automatic sync in iTunes. For direct transfers, enable manual music management on your iPod.",IDC_STATIC,11,25,272,48
     DEFPUSHBUTTON   "Cancel",IDCANCEL,233,80,50,14
     PUSHBUTTON      "Enable and start",IDOK,149,80,78,14
 END
@@ -260,7 +260,7 @@ BEGIN
     LTEXT           "iPod touch transfers",IDC_STATIC,11,100,66,8
     CONTROL         "",IDC_STATIC,"Static",SS_GRAYFRAME | SS_SUNKEN | WS_GROUP,81,104,221,1,WS_EX_STATICEDGE
     CONTROL         "Start iTunes automatically for music transfers",IDC_START_ITUNES,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,11,117,291,10
-    LTEXT           "Disable automatic sync in iTunes before enabling this option. iPod Manager minimises iTunes only when it starts it. You can turn this option off at any time.",IDC_STATIC,11,134,291,30
+    LTEXT           "Disable automatic sync in iTunes before enabling this option. foo_pod minimises iTunes only when it starts it. You can turn this option off at any time.",IDC_STATIC,11,134,291,30
     LTEXT           "For iPod touch 4G on iOS 5 or 6, enable manual music management in iTunes. Use Synchronise or Send to iPod to add music. These commands work even with mobile device support turned off.",IDC_STATIC,11,169,291,38
 END
 
@@ -327,7 +327,7 @@ END
 
 IDD_SYSLOG DIALOGEX 0, 0, 489, 258
 STYLE DS_SETFONT | WS_POPUP | WS_CLIPSIBLINGS | WS_CLIPCHILDREN | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME
-CAPTION "System log - iPod manager"
+CAPTION "System log - foo_pod"
 FONT 8, "Tahoma", 400, 0, 0x0
 BEGIN
     PUSHBUTTON      "Close",IDCANCEL,432,237,50,14

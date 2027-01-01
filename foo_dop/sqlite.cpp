@@ -46,7 +46,7 @@ int xRead(sqlite3_file* p_file, void* buff, int iAmt, sqlite3_int64 iOfst)
 			return SQLITE_OK;
 		} catch (pfc::exception const & ex) 
 		{
-			console::formatter() << "iPod manager: xRead error: " << ex.what();
+			console::formatter() << "foo_pod: xRead error: " << ex.what();
 		}
 	}
 	return SQLITE_IOERR_READ;
@@ -67,7 +67,7 @@ int xWrite(sqlite3_file* p_file, const void* buff, int iAmt, sqlite3_int64 iOfst
 			return SQLITE_OK;
 		} catch (pfc::exception const & ex) 
 		{
-			console::formatter() << "iPod manager: xWrite error: " << ex.what();
+			console::formatter() << "foo_pod: xWrite error: " << ex.what();
 		}
 
 	}
@@ -87,7 +87,7 @@ int xTruncate(sqlite3_file* p_file, sqlite3_int64 size)
 			return SQLITE_OK;
 		} catch (pfc::exception const & ex) 
 		{
-			console::formatter() << "iPod manager: xTruncate error: " << ex.what();
+			console::formatter() << "foo_pod: xTruncate error: " << ex.what();
 		}
 	}
 	return SQLITE_IOERR_TRUNCATE;
@@ -108,7 +108,7 @@ int xFileSize(sqlite3_file* p_file, sqlite3_int64 *pSize)
 		} 
 		catch (pfc::exception const & ex) 
 		{
-			console::formatter() << "iPod manager: xFileSize error: " << ex.what();
+			console::formatter() << "foo_pod: xFileSize error: " << ex.what();
 		}
 	}
 	return SQLITE_IOERR_FSTAT;
@@ -155,7 +155,7 @@ int xFileControl(sqlite3_file* p_file, int op, void *pArg)
 				} 
 				catch (pfc::exception const & ex) 
 				{
-					console::formatter() << "iPod manager: xFileControl error: " << ex.what();
+					console::formatter() << "foo_pod: xFileControl error: " << ex.what();
 				}
 			}
 			return SQLITE_OK;
@@ -166,7 +166,7 @@ int xFileControl(sqlite3_file* p_file, int op, void *pArg)
 	};
 
 	{
-		console::formatter() << "iPod manager: xFileControl error: " << "unknown op: " << op;
+		console::formatter() << "foo_pod: xFileControl error: " << "unknown op: " << op;
 	}
 	return SQLITE_ERROR;
 }
@@ -262,7 +262,7 @@ int xOpen(sqlite3_vfs*, const char *zName, sqlite3_file* p_file,int flags, int *
 	}
 	catch (const exception_io & ex) 
 	{
-		console::formatter() << "iPod manager: xOpen error: " << ex.what();
+		console::formatter() << "foo_pod: xOpen error: " << ex.what();
 		return SQLITE_IOERR;
 	}
 
@@ -276,12 +276,12 @@ int xDelete(sqlite3_vfs*, const char *zName, int syncDir)
 	} 
 	catch (exception_io_not_found const &) 
 	{
-		//console::formatter() << "iPod manager: xDelete error: " << ex.what();
+		//console::formatter() << "foo_pod: xDelete error: " << ex.what();
 		//return SQLITE_IOERR;
 	}
 	catch (pfc::exception const & ex) 
 	{
-		console::formatter() << "iPod manager: xDelete error: " << ex.what();
+		console::formatter() << "foo_pod: xDelete error: " << ex.what();
 		return SQLITE_IOERR;
 	}
 	return SQLITE_OK;
@@ -317,7 +317,7 @@ int xAccess(sqlite3_vfs*, const char *zName, int flags, int *pResOut)
 #endif
 	catch (pfc::exception const & ex) 
 	{
-		console::formatter() << "iPod manager: xAccess error: " << ex.what();
+		console::formatter() << "foo_pod: xAccess error: " << ex.what();
 		return SQLITE_IOERR;
 	}
 	return SQLITE_OK;
@@ -334,7 +334,7 @@ int xFullPathname(sqlite3_vfs*, const char *zName, int nOut, char *zOut)
 		memcpy(zOut, temp.get_ptr(), len+1);
 	} catch (pfc::exception const & ex) 
 	{
-		console::formatter() << "iPod manager: xFullPathname error: " << ex.what();
+		console::formatter() << "foo_pod: xFullPathname error: " << ex.what();
 		return SQLITE_IOERR;
 	}
 	return SQLITE_OK;

@@ -464,7 +464,7 @@ void g_get_checkpoint_device_info(cfobject::object_t::ptr_t const & checkpoint, 
 		}
 	}
 
-	console::formatter() << "iPod manager: Device properties: " << msg;
+	console::formatter() << "foo_pod: Device properties: " << msg;
 
 	g_get_checkpoint_artwork_formats(checkpoint, p_out);
 
@@ -472,7 +472,7 @@ void g_get_checkpoint_device_info(cfobject::object_t::ptr_t const & checkpoint, 
 	if (checkpoint->m_dictionary.get_child(L"com.apple.mobile.iTunes.SQLMusicLibraryPostProcessCommands", SQLMusicLibraryPostProcessCommands))
 	{
 		g_get_sql_commands(SQLMusicLibraryPostProcessCommands, p_out.m_SQLMusicLibraryPostProcessCommands, p_out.m_SQLMusicLibraryUserVersion);
-		console::formatter() << "iPod manager: " << p_out.m_SQLMusicLibraryPostProcessCommands.get_count() << " post process SQL commands, version " << p_out.m_SQLMusicLibraryUserVersion;
+		console::formatter() << "foo_pod: " << p_out.m_SQLMusicLibraryPostProcessCommands.get_count() << " post process SQL commands, version " << p_out.m_SQLMusicLibraryUserVersion;
 	}
 }
 

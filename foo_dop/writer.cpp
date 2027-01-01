@@ -86,7 +86,7 @@ void database_writer_t::run(ipod_device_ptr_ref_t p_ipod, ipod::tasks::load_data
 		{
 			m_library.remove_playlist_voiceover_title(p_ipod, m_library.m_playlists_removed[i]->id);
 		}
-	} catch (pfc::exception const & ex) {console::formatter() << "iPod manager: Error updating playlist VoiceOver sounds: " << ex.what();}
+	} catch (pfc::exception const & ex) {console::formatter() << "foo_pod: Error updating playlist VoiceOver sounds: " << ex.what();}
 	write_itunesdb(p_ipod, m_library, p_mappings, p_status, p_abort);
 
 	pfc::string8 database_folder;
@@ -128,7 +128,7 @@ void database_writer_t::run(ipod_device_ptr_ref_t p_ipod, ipod::tasks::load_data
 	p_status.update_progress_subpart_helper(13,15 + (p_ipod->m_device_properties.m_SQLiteDB?15:0) );
 	write_artworkdb(p_ipod, m_library, p_status, p_abort);
 
-	progress_details[0].m_value = "iPod manager";
+	progress_details[0].m_value = "foo_pod";
 	p_status.update_text_and_details("Saving database files", progress_details);
 	ipod_write_dopdb(database_folder, m_library, p_status, p_abort);
 
@@ -294,7 +294,7 @@ void check_files_in_library_t::run (ipod_device_ptr_ref_t p_ipod, const pfc::lis
 							t2.m_timestamp += 20000000-(t2.m_timestamp%20000000);
 					}
 					//msg << "; t1 adj: " << t1 << "; t2 adj: " << t2.m_timestamp;
-					//console::formatter() << "iPod manager: " << msg;
+					//console::formatter() << "foo_pod: " << msg;
 					t_uint64 hour = 60*60;
 					hour *= 10000000;
 					if (t1 == t2.m_timestamp || _abs64(t1-t2.m_timestamp) == hour)

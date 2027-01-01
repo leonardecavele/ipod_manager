@@ -241,7 +241,7 @@ void mobile_device_handle::do_before_sync()
 				_check_afc_ret(amret, "AFCFileRefLock");
 			}
 			//else
-			//	console::formatter() << "iPod manager: Apple Mobile Device: Warning - could not lock device. Retrying in 66ms...";
+			//	console::formatter() << "foo_pod: Apple Mobile Device: Warning - could not lock device. Retrying in 66ms...";
 			post_notification(lockedAPI->__CFStringMakeConstantString("com.apple.itunes-mobdev.syncLockRequest"), NULL);
 			Sleep(66);
 			attempts--;
@@ -327,7 +327,7 @@ void mobile_device_handle::connect_lockdown()
 
 		if (!ispaired)
 		{
-			console::formatter() << "iPod manager: Apple Mobile Device: Mobile Device not paired. Trying to pair device...";
+			console::formatter() << "foo_pod: Apple Mobile Device: Mobile Device not paired. Trying to pair device...";
 			b_need_pairing = true;
 		}
 
@@ -336,7 +336,7 @@ void mobile_device_handle::connect_lockdown()
 			amret = lockedAPI->AMDeviceValidatePairing(m_device);
 			if (amret != MDERR_OK)
 			{
-				console::formatter() << "iPod manager: Apple Mobile Device: Failed to validate Mobile Device pairing! Error: " << pfc::format_hex(amret, 8) << ". Trying to re-pair device...";
+				console::formatter() << "foo_pod: Apple Mobile Device: Failed to validate Mobile Device pairing! Error: " << pfc::format_hex(amret, 8) << ". Trying to re-pair device...";
 				b_need_pairing=true;
 			}
 		}
@@ -359,7 +359,7 @@ void mobile_device_handle::connect_lockdown()
 
 			if ( (amret == AMDError::kAMDMissingPairRecordError || amret == AMDError::kAMDInvalidPairRecordError) )
 			{
-				console::formatter() << "iPod manager: Apple Mobile Device: Trying to pair the device...";
+				console::formatter() << "foo_pod: Apple Mobile Device: Trying to pair the device...";
 				amret = lockedAPI->AMDevicePair(m_device);
 				if (amret != MDERR_OK)
 				{
@@ -382,7 +382,7 @@ void mobile_device_handle::connect_lockdown()
 		{
 			amret = lockedAPI->AMDeviceDisconnect(m_device);
 			if (amret != MDERR_OK)
-				console::formatter() << "iPod manager: Apple Mobile Device: error: AMDeviceDisconnect returned " << pfc::format_hex(amret, 8);
+				console::formatter() << "foo_pod: Apple Mobile Device: error: AMDeviceDisconnect returned " << pfc::format_hex(amret, 8);
 		}
 		throw;
 	}
@@ -398,10 +398,10 @@ void mobile_device_handle::disconnect_lockdown()
 	{
 		mach_error_t amret = lockedAPI->AMDeviceStopSession(m_device);
 		if (amret != MDERR_OK && !(amret == AMDError::kAMDNotConnectedError || amret == AMDError::kAMDSessionActiveError || amret == AMDError::kAMDSessionInactiveError))
-			console::formatter() << "iPod manager: Error: AMDeviceStopSession returned " << pfc::format_hex(amret, 8);
+			console::formatter() << "foo_pod: Error: AMDeviceStopSession returned " << pfc::format_hex(amret, 8);
 		amret = lockedAPI->AMDeviceDisconnect(m_device);
 		if (amret != MDERR_OK && !(amret == AMDError::kAMDNotConnectedError))
-			console::formatter() << "iPod manager: Error: AMDeviceDisconnect returned " << pfc::format_hex(amret, 8);
+			console::formatter() << "foo_pod: Error: AMDeviceDisconnect returned " << pfc::format_hex(amret, 8);
 	}
 }
 
@@ -431,7 +431,7 @@ void mobile_device_handle::deinitialise()
 		{
 			afc_error_t afret = lockedAPI->AFCConnectionClose(m_pafc);
 			if (afret != MDERR_OK)
-				console::formatter() << "iPod manager: Error: AFCConnectionClose returned " << pfc::format_hex(afret,8);
+				console::formatter() << "foo_pod: Error: AFCConnectionClose returned " << pfc::format_hex(afret,8);
 			m_pafc = NULL;
 			m_afc_service = INVALID_SOCKET;
 		}
@@ -439,7 +439,7 @@ void mobile_device_handle::deinitialise()
 		{
 			mach_error_t amret = lockedAPI->AMDSecureShutdownNotificationProxy(m_notification_proxy);
 			if (amret != MDERR_OK)
-				console::formatter() << "iPod manager: Error: AMDSecureShutdownNotificationProxy returned " << pfc::format_hex(amret,8);
+				console::formatter() << "foo_pod: Error: AMDSecureShutdownNotificationProxy returned " << pfc::format_hex(amret,8);
 			Sleep(50); //Stoopid Apple library, try and let its thread terminate (!!)
 			lockedAPI->CFRelease(m_notification_proxy);
 			m_notification_proxy = nullptr;
@@ -448,7 +448,7 @@ void mobile_device_handle::deinitialise()
 		{
 			mach_error_t amret = lockedAPI->AMDSecureShutdownNotificationProxy(m_send_notification_proxy);
 			if (amret != MDERR_OK)
-				console::formatter() << "iPod manager: Error: AMDSecureShutdownNotificationProxy returned " << pfc::format_hex(amret,8);
+				console::formatter() << "foo_pod: Error: AMDSecureShutdownNotificationProxy returned " << pfc::format_hex(amret,8);
 			lockedAPI->CFRelease(m_send_notification_proxy);
 			m_send_notification_proxy = nullptr;
 		}
@@ -519,7 +519,7 @@ void mobile_device_api::register_notification()
 	if (err != MDERR_OK || !m_am_device_notification)
 		throw pfc::exception(pfc::string8() << "Apple Mobile Device Support could not start device detection ("
 			<< pfc::format_hex(err, 8) << "). Check that the Apple Mobile Device Service is running.");
-	console::formatter() << "iPod manager: Listening for Apple mobile devices.";
+	console::formatter() << "foo_pod: Listening for Apple mobile devices.";
 }
 
 void mobile_device_api::initialise()
@@ -531,7 +531,7 @@ void mobile_device_api::initialise()
 	catch (pfc::exception const & ex) 
 	{
 		deinitialise();
-		fbh::show_info_box_threadsafe("Error - iPod manager", ex.what());
+		fbh::show_info_box_threadsafe("Error - foo_pod", ex.what());
 	}
 }
 
@@ -784,17 +784,17 @@ void __cdecl mobile_device_api::g_NotificationCallback(CFStringRef str, unsigned
 				wstr[len] = 0; //Bubble wrap
 				if (!_wcsicmp(wstr.get_ptr(), L"com.apple.itunes-client.syncCancelRequest"))
 				{
-					console::formatter() << "iPod manager: Apple Mobile Device: Received request to cancel sync";
+					console::formatter() << "foo_pod: Apple Mobile Device: Received request to cancel sync";
 					p_ipod->m_action_manager.abort_all();
 				}
 				else if (!_wcsicmp(wstr.get_ptr(), L"com.apple.itunes-client.syncSuspendRequest"))
 				{
-					console::formatter() << "iPod manager: Apple Mobile Device: Received request to suspend sync";
+					console::formatter() << "foo_pod: Apple Mobile Device: Received request to suspend sync";
 					p_ipod->m_action_manager.suspend_all();
 				}
 				else if (!_wcsicmp(wstr.get_ptr(), L"com.apple.itunes-client.syncResumeRequest"))
 				{
-					console::formatter() << "iPod manager: Apple Mobile Device: Received request to resume sync";
+					console::formatter() << "foo_pod: Apple Mobile Device: Received request to resume sync";
 					p_ipod->m_action_manager.resume_all();
 				}
 			}
@@ -823,7 +823,7 @@ void mobile_device_api::on_AMD_notification(struct am_device_notification_callba
 	{
 		if (info->msg == ADNCI_MSG_CONNECTED)
 		{
-			console::formatter() << "iPod manager: Apple Mobile Device: New device detected.";
+			console::formatter() << "foo_pod: Apple Mobile Device: New device detected.";
 			on_mobile_device_connected(info->dev);
 		}
 		else if (info->msg == ADNCI_MSG_DISCONNECTED)
@@ -834,7 +834,7 @@ void mobile_device_api::on_AMD_notification(struct am_device_notification_callba
 			{
 				g_drive_manager.remove_by_mobile_device(m_devices[index]);
 				m_devices.remove_by_idx(index);
-				console::formatter() <<"iPod manager: Disconnected from Apple Mobile Device.";
+				console::formatter() <<"foo_pod: Disconnected from Apple Mobile Device.";
 
 			}
 		}
@@ -904,7 +904,7 @@ void mobile_device_api::on_mobile_device_connected (am_device * dev)
 			else
 			{
 				temp->device_instance_path = L"<unknown device instance path>";
-				console::formatter() << "iPod manager: Warning: Could not locate a USB device for the connected Apple Mobile Device.";
+				console::formatter() << "foo_pod: Warning: Could not locate a USB device for the connected Apple Mobile Device.";
 			}
 			pfc::string8 product, version;
 			lockdownValues->m_dictionary.get_child(L"ProductType", product);
@@ -929,13 +929,13 @@ void mobile_device_api::on_mobile_device_connected (am_device * dev)
 			// Start AFC service
 			amret = lockedAPI->AMDeviceStartService(dev, lockedAPI->__CFStringMakeConstantString(AMSVC_AFC), &device->m_afc_service);
 			if (amret != MDERR_OK || device->m_afc_service == INVALID_SOCKET)
-				console::formatter() << "iPod manager: Apple Mobile Device: error: AMDeviceStartService (AFC) returned " << pfc::format_hex(amret, 8);
+				console::formatter() << "foo_pod: Apple Mobile Device: error: AMDeviceStartService (AFC) returned " << pfc::format_hex(amret, 8);
 			else
 			{
 				// Open an AFC Connection
 				afcret = lockedAPI->AFCConnectionOpen(device->m_afc_service, 0, &device->m_pafc);
 				if (afcret != MDERR_OK)
-					console::formatter() << "iPod manager: Apple Mobile Device: error: AFCConnectionOpen returned " << pfc::format_hex(afcret, 8);
+					console::formatter() << "foo_pod: Apple Mobile Device: error: AFCConnectionOpen returned " << pfc::format_hex(afcret, 8);
 			}
 
 			if (amret != MDERR_OK || afcret != MDERR_OK || !device->m_pafc)
@@ -949,12 +949,12 @@ void mobile_device_api::on_mobile_device_connected (am_device * dev)
 			{
 				amret = lockedAPI->AMDeviceSecureStartService(dev, lockedAPI->__CFStringMakeConstantString(AMSVC_NOTIFICATION_PROXY), NULL, &device->m_send_notification_proxy);
 				if (amret != MDERR_OK || !device->m_send_notification_proxy)
-					console::formatter() << "iPod manager: Failed to open notification proxy: " << pfc::format_hex(amret, 8);
+					console::formatter() << "foo_pod: Failed to open notification proxy: " << pfc::format_hex(amret, 8);
 
 				SOCKET syslog_relay = INVALID_SOCKET;
 				amret = lockedAPI->AMDeviceStartService(dev, lockedAPI->__CFStringMakeConstantString(AMSVC_SYSLOG_RELAY), &syslog_relay);
 				if (amret != MDERR_OK || syslog_relay == INVALID_SOCKET)
-					console::formatter() << "iPod manager: Failed to open syslog relay: " << pfc::format_hex(amret, 8);
+					console::formatter() << "foo_pod: Failed to open syslog relay: " << pfc::format_hex(amret, 8);
 				else
 					device->m_syslog_relay.initialise(syslog_relay);
 
@@ -986,21 +986,21 @@ void mobile_device_api::on_mobile_device_connected (am_device * dev)
 			if (device->m_SQLMusicLibraryPostProcessCommands.is_valid())
 			{
 				g_get_sql_commands(device->m_SQLMusicLibraryPostProcessCommands, temp->m_device_properties.m_SQLMusicLibraryPostProcessCommands, temp->m_device_properties.m_SQLMusicLibraryUserVersion);
-				console::formatter() << "iPod manager: " << temp->m_device_properties.m_SQLMusicLibraryPostProcessCommands.get_count() << " post process SQL commands, version " << temp->m_device_properties.m_SQLMusicLibraryUserVersion;
+				console::formatter() << "foo_pod: " << temp->m_device_properties.m_SQLMusicLibraryPostProcessCommands.get_count() << " post process SQL commands, version " << temp->m_device_properties.m_SQLMusicLibraryUserVersion;
 			}
 			// Publish only after access checks are final, before add_drive uses AFC.
 			{
 				insync(m_devices_sync);
 				m_devices.add_item(device);
 			}
-			console::formatter() << "iPod manager: Connected to Apple Mobile Device.";
+			console::formatter() << "foo_pod: Connected to Apple Mobile Device.";
 			g_drive_manager.add_drive(temp, abort_callback_dummy());
 			g_drive_manager.set_pending_mobile_device_connection(false);
 		}
 		catch(pfc::exception const & ex) 
 		{
 			g_drive_manager.set_pending_mobile_device_connection(false);
-			fbh::show_info_box_threadsafe("Error - iPod manager", ex.what(), OIC_ERROR);
+			fbh::show_info_box_threadsafe("Error - foo_pod", ex.what(), OIC_ERROR);
 		}
 	}
 }
